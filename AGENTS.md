@@ -24,3 +24,21 @@ E2E Tests
 - End-to-end UI tests live in `e2e/` (WebdriverIO, separate `package.json`). See `e2e/AGENTS.md`.
 - Run locally against a build: `npm run build && npm run serve-build`, then `npm run e2e`.
 - CI (`.github/workflows/pr-ci.yml`) runs unit and e2e checks on every PR to `master`.
+
+GitHub CLI and Actions
+- The `gh` CLI is installed and authenticated, so agents can open PRs and run, watch and debug GitHub Actions directly.
+- Workflows:
+  - `pr-ci.yml` — `unit` and `e2e` jobs; runs on PRs to `master` and pushes to `master`.
+  - `deploy-to-production.yml` — manual (`workflow_dispatch`). Builds, runs e2e against the build, publishes to `gh-pages`, waits for bitwisecmd.com to serve the new commit, then runs e2e against production. Only trigger it when explicitly asked.
+  - `manual-e2e.yml` — manual e2e run against any URL (input `base-url`, default `https://bitwisecmd.com`).
+- Common commands:
+  - Open a PR: `gh pr create --base master --title "..." --body-file <file>`
+  - Watch PR checks: `gh pr checks <pr> --watch`
+  - Failed job logs: `gh run view <run-id> --log-failed`
+  - Failure artifacts (e2e log + screenshots): `gh run download <run-id> -n e2e-results`
+  - Trigger workflows: `gh workflow run deploy-to-production.yml --ref master`, `gh workflow run manual-e2e.yml --ref master -f base-url=<url>`
+  - Watch a run: `gh run list --workflow <file> --limit 1`, then `gh run watch <run-id> --exit-status`
+- Troubleshooting notes:
+  - PR workflows test the merge of the PR into the current `master` (`refs/pull/<n>/merge`), not the branch tip. If CI fails but local passes, check `git log <branch>..origin/master` for newer `master` commits.
+  - CI uses `npm ci` on Node 22 (npm 10). Keep `package-lock.json` in sync with `package.json`; regenerate with npm 10 (`npx npm@10 install --package-lock-only`) if npm versions disagree.
+  - Never merge a PR or deploy to production unless explicitly asked.
