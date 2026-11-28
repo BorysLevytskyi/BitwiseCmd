@@ -22,12 +22,11 @@ async function assertExpressionResult(expected) {
 async function assertMultipleExpressionResults(expectedResults) {
     
     const actualResults = await MainPage.getResults();
-    expect(actualResults.length).toBe(expectedResults.length, 'Number of actual results is incorrect');
-    
-    actualResults.forEach((cur, i) => {
-        var expected = expectedResults[i];
-        cur.shouldBe(expected);
-    });
+    expect(actualResults.length).toBe(expectedResults.length);
+
+    for (let i = 0; i < actualResults.length; i++) {
+        await actualResults[i].shouldBe(expectedResults[i]);
+    }
 }
 
 export { expectNoErrors, assertOperation, assertExpressionResult, assertMultipleExpressionResults}

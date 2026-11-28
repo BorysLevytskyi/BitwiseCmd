@@ -1,10 +1,6 @@
 import Page from './page.js';
 import resultTableReader from '../utils/resultTableReader.js';
 
-function dump(text, arg1) {
-    console.log('-------> ' + text, arg1);
-}
-
 class MainPageObject extends Page {
 
     get commandInput () { return $('#in'); }
@@ -12,11 +8,6 @@ class MainPageObject extends Page {
     async open (startupArgs) {
         const params = ['-notrack'].concat(startupArgs || []);
         return await super.open('/#' + encodeURI(params.join('||')));
-    }
-
-    async debug() {
-        var res = await browser.call(() => $('#in'));
-        dump('result', res);
     }
 
     async getTitle() {
@@ -83,32 +74,12 @@ class ExpressionResultObject {
         const actualResult = await this.extractData();
 
         expectedResult = expectedResult.map(r => normalizeFromArray(r));
-        
-        console.log('EXPETED');
-        console.log(JSON.stringify(expectedResult, null, 4));
-        
-        console.log('ACTUAL');
-        console.log(JSON.stringify(actualResult, null, 4));
 
-        
         expect(actualResult.length).toEqual(expectedResult.length);
 
-        for(var i=0;i<expectedResult.length; i++) {
-            let actual = actualResult[i];
-            let expected = expectedResult[i];
-
-            var j = jasmine.objectContaining(expected);
-            console.log('comparing actual:\n' + JSON.stringify(actual));
-            console.log('with expected:\n' + JSON.stringify(expected));
-
-            expect(actual).toEqual(expect.objectContaining(expected));
+        for (let i = 0; i < expectedResult.length; i++) {
+            expect(actualResult[i]).toEqual(expect.objectContaining(expectedResult[i]));
         }
-    };
-};
-
-class IpAddressListResult {
-    constructor(resultElement) {
-        this.resultTableReader
     }
 }
 

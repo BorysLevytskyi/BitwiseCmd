@@ -25,7 +25,6 @@ E2E UI tests for the BitwiseCmd web app (bitwise expression calculator). The sui
   - `interactions-spec.js` — flipping bits in number/expression/IP rows; undo behavior.
   - `networking-spec.js` — IP address lists and subnet calculations.
   - `assertions-spec.js` — examples of assertion formats.
-  - `dev-spec.js` — disabled playground spec.
 - `test/utils`
   - `assertions.js` — helpers: `expectNoErrors`, `assertOperation`, `assertExpressionResult`, `assertMultipleExpressionResults`.
   - `resultTableReader.js` — parses result tables into key/value objects.
@@ -92,7 +91,7 @@ The normalizer converts all to `{ sign, label, bin, other }` for comparison.
 ### Interactions
 
 - Bit flips: `MainPage.flipBit(bitNumber[, rowNumber])` clicks `.flipable` bits within `tr.row-with-bits`.
-  - Indexing is 1‑based (see TODO in `dev-spec.js` about making it 0‑based).
+  - Indexing is 1‑based.
 - Undo: `MainPage.click('button.undo')`.
 
 ## Coding Guidelines (for this repo)
