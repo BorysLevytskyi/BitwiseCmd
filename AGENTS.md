@@ -19,3 +19,8 @@ Examples
 Testing
 - After changing theme styles, verify all themes (Light/Dark/Midnight/Bladerunner) render legibly and that component CSS contains no theme-specific selectors.
 
+
+E2E Tests
+- End-to-end UI tests live in `e2e/` (WebdriverIO, separate `package.json`). See `e2e/AGENTS.md`.
+- Run locally against a build: `npm run build && npm run serve-build`, then `npm run e2e`.
+- CI (`.github/workflows/pr-ci.yml`) runs unit and e2e checks on every PR to `master`.

@@ -1,0 +1,22 @@
+name: Manual e2e tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      base-url:
+        description: URL of the app to test
+        required: false
+        default: https://bitwisecmd.com
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run e2e tests
+        uses: ./.github/actions/e2e
+        with:
+          base-url: ${{ inputs['base-url'] }}

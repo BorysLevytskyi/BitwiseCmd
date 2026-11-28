@@ -2,12 +2,18 @@ name: PR CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    branches: [master]
+  push:
+    branches: [master]
+
+concurrency:
+  group: pr-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  e2e-tests:
+  unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -15,38 +21,44 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Run unit tests
+        env:
+          CI: true
+        run: npm test -- --watchAll=false
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Build application
         env:
           CI: true
         run: npm run build
 
-      - name: Run unit tests
-        env:
-          CI: true
-        run: npm test -- --watch=false
-
       - name: Start static web server
         run: |
           npx --yes http-server ./build -p 3030 --silent </dev/null > server.log 2>&1 &
-          echo $! > server.pid
           npx --yes wait-on --timeout=120000 http-get://127.0.0.1:3030
 
-      - name: Run BitwiseCmdTests
-        uses: ./.github/actions/bitwisecmdtests
+      - name: Run e2e tests
+        uses: ./.github/actions/e2e
         with:
-          test-command: test-build
           base-url: http://127.0.0.1:3030
-          bitwisecmd-tests-token: ${{ secrets.BITWISECMD_TESTS_TOKEN }}
-
-      - name: Stop static web server
-        if: always()
-        run: |
-          if [ -f server.pid ]; then
-            kill $(cat server.pid) || true
-          fi
-          rm -f server.pid

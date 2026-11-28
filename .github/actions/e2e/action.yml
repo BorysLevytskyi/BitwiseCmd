@@ -1,0 +1,58 @@
+name: Run e2e tests
+
+description: Install and run the e2e suite in ./e2e against a running BitwiseCmd instance.
+
+inputs:
+  base-url:
+    description: URL of the app under test
+    required: true
+  node-version:
+    description: Node.js version to install
+    required: false
+    default: '22'
+  artifact-name:
+    description: Name of the artifact (logs + failure screenshots) uploaded when tests fail
+    required: false
+    default: e2e-results
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs['node-version'] }}
+        cache: npm
+        cache-dependency-path: e2e/package-lock.json
+
+    - name: Cache WebdriverIO browsers
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/wdio
+        key: wdio-browsers-${{ runner.os }}-${{ hashFiles('e2e/wdio.conf.js') }}
+        restore-keys: wdio-browsers-${{ runner.os }}-
+
+    - name: Install e2e dependencies
+      shell: bash
+      working-directory: e2e
+      run: npm ci --no-audit --no-fund
+
+    - name: Run e2e tests
+      shell: bash
+      working-directory: e2e
+      env:
+        CI: 'true'
+        BASE_URL: ${{ inputs['base-url'] }}
+      run: |
+        export WDIO_CACHE_DIR="$HOME/.cache/wdio"
+        mkdir -p artifacts
+        set -o pipefail
+        npm test 2>&1 | tee artifacts/e2e.log
+
+    - name: Upload e2e results
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs['artifact-name'] }}
+        path: e2e/artifacts/
+        if-no-files-found: warn
