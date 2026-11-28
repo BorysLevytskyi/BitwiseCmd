@@ -9,7 +9,13 @@ disable-model-invocation: true
 
 Invoking this skill is the user's explicit authorization to merge the given PR and deploy it to production. It does not authorize anything else (no force pushes, no merging other PRs, no skipping failed checks).
 
-The PR number is in `$ARGUMENTS`. If it is empty, list open PRs with `gh pr list --base master` and ask which one to release. Do not guess.
+The PR number is in `$ARGUMENTS`. If it is empty, check whether the current branch has an open PR:
+
+```bash
+gh pr view --json number,title,state,headRefName,url
+```
+
+If that returns an `OPEN` PR, release that PR and name it (number and title) before you start. If the current branch has no PR, or its PR is not open, list open PRs with `gh pr list --base master` and ask which one to release. Do not guess, and do not treat an answer that names no PR as a choice.
 
 Stop at the first failure and report what failed, with links and log excerpts. Never retry a deploy on your own, and never re-merge or revert without asking.
 
