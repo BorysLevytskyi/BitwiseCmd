@@ -8,8 +8,8 @@ describe("CmdShell", () => {
             test2() { }
         };
 
-        jest.spyOn(handler, "test1");
-        jest.spyOn(handler, "test2");
+        vi.spyOn(handler, "test1");
+        vi.spyOn(handler, "test2");
 
         var sut = new CmdShell();
         sut.command("test1", handler.test1);
@@ -32,7 +32,7 @@ describe("CmdShell", () => {
             handle: function (input: string)  { }
         };
 
-        jest.spyOn(handler, "handle");
+        vi.spyOn(handler, "handle");
 
         var sut = new CmdShell();
         sut.command(handler);
