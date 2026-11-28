@@ -4,11 +4,11 @@ This file documents how to work with the e2e suite as an agent. Its scope is the
 
 ## Purpose
 
-E2E UI tests for the BitwiseCmd web app (bitwise expression calculator). The suite drives a browser via WebdriverIO v8 and Jasmine to validate bitwise/math operations, binary rendering, IP/CIDR networking utilities, and interactive bit-flips in results.
+E2E UI tests for the BitwiseCmd web app (bitwise expression calculator). The suite drives a browser via WebdriverIO v10 and Jasmine to validate bitwise/math operations, binary rendering, IP/CIDR networking utilities, and interactive bit-flips in results.
 
 ## Tech Stack
 
-- WebdriverIO 8 (local runner) + Jasmine
+- WebdriverIO 10 (local runner) + Jasmine
 - WebdriverIO built-in browser management: downloads a pinned Chrome for Testing build plus matching chromedriver (no chromedriver npm package)
 - Node.js ES modules (`type: module`)
 
@@ -101,7 +101,7 @@ The normalizer converts all to `{ sign, label, bin, other }` for comparison.
 - Prefer adding specs under `test/specs`; extend page objects/utilities when needed.
 - When asserting results, prefer helpers over bespoke parsing.
 - Use `data-test-name` attributes when adding new cells in the app under test (if applicable) to ensure stable selectors/keys.
-- Convert `$$` results with `Array.from(...)` before `.map` — in WDIO 8.x `ElementArray.map` is async and returns a Promise.
+- Convert `$$` results with `Array.from(...)` before `.map` — in WDIO the element array's `.map` is async and returns a Promise.
 
 ## Agent Checklist
 
