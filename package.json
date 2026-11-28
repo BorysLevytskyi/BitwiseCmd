@@ -12,7 +12,6 @@
     "@testing-library/jest-dom": "^6.4.5",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.5.2",
-    "@types/jest": "^29.5.12",
     "@types/node": "^22.10.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -20,48 +19,28 @@
     "loglevel": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-scripts": "5.0.1",
     "typescript": "^6.0.3",
     "uuid": "^9.0.1",
     "web-vitals": "^4.2.4"
   },
-  "overrides": {
-    "browserslist": "^4.24.4",
-    "postcss": "^8.4.49",
-    "word-wrap": "^1.2.5",
-    "ws": "^8.18.0",
-    "typescript": "$typescript"
-  },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "release": "react-scripts build && gh-pages -d build --message Release",
+    "start": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview --port 3030",
+    "release": "npm run build && gh-pages -d build --message Release",
     "deploy": "gh-pages -d build --message Release",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "serve-build": "npx http-server ./build -p 3030",
     "e2e": "npm --prefix e2e run test-build"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  },
   "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
     "gh-pages": "^6.1.1",
-    "http-server": "^14.1.1"
-  }
+    "http-server": "^14.1.1",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module"
 }

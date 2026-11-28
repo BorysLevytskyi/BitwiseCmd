@@ -30,7 +30,7 @@ jobs:
       - name: Run unit tests
         env:
           CI: true
-        run: npm test -- --watchAll=false
+        run: npm test
 
   e2e:
     runs-on: ubuntu-latest

@@ -37,7 +37,7 @@ jobs:
       - name: Run unit tests
         env:
           CI: true
-        run: npm test -- --watchAll=false
+        run: npm test
 
       - name: Embed commit hash in index.html
         run: |
