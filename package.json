@@ -38,7 +38,8 @@
     "deploy": "gh-pages -d build --message Release",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "serve-build": "npx http-server ./build -p 3030"
+    "serve-build": "npx http-server ./build -p 3030",
+    "e2e": "npm --prefix e2e run test-build"
   },
   "eslintConfig": {
     "extends": [

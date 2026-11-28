@@ -3,24 +3,31 @@ name: Deploy to Production
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-to-production
+  cancel-in-progress: false
+
 jobs:
   deploy-to-production:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Checkout master branch
         uses: actions/checkout@v4
         with:
           ref: master
-          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Build application
         env:
@@ -44,23 +51,25 @@ jobs:
           mv "${index_path}.with-hash" "$index_path"
           echo "commit_hash=$commit_hash" >> "$GITHUB_ENV"
 
-      - name: Preserve build output
+      - name: Start static web server
         run: |
-          rm -rf /tmp/gh-pages-build
-          cp -R build /tmp/gh-pages-build
+          npx --yes http-server ./build -p 3030 --silent </dev/null > "$RUNNER_TEMP/server.log" 2>&1 &
+          npx --yes wait-on --timeout=120000 http-get://127.0.0.1:3030
 
-      - name: Preserve BitwiseCmdTests action
-        run: |
-          rm -rf /tmp/bitwisecmdtests-action
-          cp -R .github/actions/bitwisecmdtests /tmp/bitwisecmdtests-action
+      - name: Run e2e tests against build
+        uses: ./.github/actions/e2e
+        with:
+          base-url: http://127.0.0.1:3030
+          artifact-name: e2e-results-build
 
       - name: Checkout gh-pages branch
         uses: actions/checkout@v4
         with:
           ref: gh-pages
-          fetch-depth: 0
+          path: gh-pages
 
-      - name: Clean gh-pages workspace
+      - name: Replace gh-pages contents with build output
+        working-directory: gh-pages
         run: |
           shopt -s dotglob
           for path in *; do
@@ -68,68 +77,30 @@ jobs:
               rm -rf "$path"
             fi
           done
-
-      - name: Restore BitwiseCmdTests action
-        run: |
-          mkdir -p .github/actions
-          cp -R /tmp/bitwisecmdtests-action .github/actions/bitwisecmdtests
-
-      - name: Copy build output to gh-pages root
-        run: |
-          cp -R /tmp/gh-pages-build/* ./
-
-      - name: Start static web server
-        run: |
-          npx --yes http-server ./ -p 3030 --silent </dev/null > server.log 2>&1 &
-          echo $! > server.pid
-          npx --yes wait-on --timeout=120000 http-get://127.0.0.1:3030
-
-      - name: Run BitwiseCmdTests
-        uses: ./.github/actions/bitwisecmdtests
-        with:
-          test-command: test-build
-          base-url: http://127.0.0.1:3030
-          bitwisecmd-tests-token: ${{ secrets.BITWISECMD_TESTS_TOKEN }}
-
-      - name: Curl static preview and stop server
-        if: always()
-        run: |
-          curl -fsSL http://127.0.0.1:3030
-          curl_status=$?
-          if [ -f server.pid ]; then
-            kill $(cat server.pid) || true
-          fi
-          rm -f server.pid
-          exit $curl_status
+          cp -R ../build/* ./
 
       - name: Commit gh-pages contents
         id: commit-gh-pages
+        working-directory: gh-pages
         run: |
-          if [ -z "${commit_hash:-}" ]; then
-            echo "commit_hash was not set" >&2
-            exit 1
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add --all . ':!BitwiseCmdTests' ':!.github'
+          git add --all .
           if git diff --cached --quiet; then
             echo "No changes to commit"
             echo "commit_made=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "Application release"
+            git commit -m "Application release ${commit_hash}"
             echo "commit_made=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Push gh-pages commit
         if: steps.commit-gh-pages.outputs.commit_made == 'true'
+        working-directory: gh-pages
         run: git push origin gh-pages
 
       - name: Wait for production deployment
         run: |
-          if [ -z "${commit_hash:-}" ]; then
-            echo "commit_hash was not set" >&2
-            exit 1
-          fi
           attempts=0
           max_attempts=60
           sleep_seconds=10
@@ -146,9 +117,8 @@ jobs:
           echo "Timed out waiting for deployment to include commit hash $commit_hash" >&2
           exit 1
 
-      - name: Run BitwiseCmdTests against production
-        uses: ./.github/actions/bitwisecmdtests
+      - name: Run e2e tests against production
+        uses: ./.github/actions/e2e
         with:
-          test-command: test-prod
           base-url: https://bitwisecmd.com
-          bitwisecmd-tests-token: ${{ secrets.BITWISECMD_TESTS_TOKEN }}
+          artifact-name: e2e-results-prod
