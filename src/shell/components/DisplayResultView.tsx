@@ -12,7 +12,7 @@ type DisplayResultProps = {
     resultKey: number,
     resultIndex: number,
     onRemove?: (i: number) => void,
-    children: JSX.Element
+    children: React.JSX.Element
 }
 
 const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) => {
