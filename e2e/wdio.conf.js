@@ -19,6 +19,9 @@ const cacheDir = process.env.WDIO_CACHE_DIR || undefined;
 
 const artifactsDir = path.resolve('artifacts');
 
+// Per-worker state for failure screenshots (see jasmineOpts and afterTest below).
+const currentSpec = { name: '', failed: false };
+
 const chromeArgs = headless
     ? ['--headless=new', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage', '--window-size=1280,1024']
     : [];
@@ -46,7 +49,14 @@ export const config = {
     framework: 'jasmine',
     reporters: ['spec'],
     jasmineOpts: {
-        defaultTimeoutInterval: 60000
+        defaultTimeoutInterval: 60000,
+        // Jasmine expect() failures don't throw, so afterTest reports passed=true for them.
+        // Record them here so afterTest can still take a failure screenshot.
+        expectationResultHandler: function (passed) {
+            if (!passed) {
+                currentSpec.failed = true;
+            }
+        }
     },
 
     onPrepare: function () {
@@ -54,11 +64,21 @@ export const config = {
         console.log(`[e2e] baseUrl=${baseUrl} chrome=${chromeVersion} headless=${headless}`);
     },
 
+    before: function () {
+        // WDIO passes an empty test object to afterTest with Jasmine; track the spec name ourselves.
+        jasmine.getEnv().addReporter({
+            specStarted: (spec) => {
+                currentSpec.name = spec.fullName;
+                currentSpec.failed = false;
+            }
+        });
+    },
+
     afterTest: async function (test, context, { passed }) {
-        if (passed) {
+        if (passed && !currentSpec.failed) {
             return;
         }
-        const name = `${test.fullName || test.description}`.replace(/[^a-z0-9-_]+/gi, '_').slice(0, 150);
+        const name = `${currentSpec.name || 'unnamed'}`.replace(/[^a-z0-9-_]+/gi, '_').slice(0, 150);
         await browser.saveScreenshot(path.join(artifactsDir, 'screenshots', `${name}.png`));
     }
 };

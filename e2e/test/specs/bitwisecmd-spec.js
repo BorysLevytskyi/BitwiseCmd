@@ -22,10 +22,6 @@ describe('non-annotated operations', () => {
         console.log('### CLEARED ###');
     });
 
-    xit('debug', async () => {
-        await MainPage.debug();
-    });
-
     it('should have correct title', async () => {
         await expect(browser).toHaveTitle('BitwiseCmd');
     });
