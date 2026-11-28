@@ -40,5 +40,5 @@ GitHub CLI and Actions
   - Watch a run: `gh run list --workflow <file> --limit 1`, then `gh run watch <run-id> --exit-status`
 - Troubleshooting notes:
   - PR workflows test the merge of the PR into the current `master` (`refs/pull/<n>/merge`), not the branch tip. If CI fails but local passes, check `git log <branch>..origin/master` for newer `master` commits.
-  - CI uses `npm ci` on Node 22 (npm 10). Keep `package-lock.json` in sync with `package.json`; regenerate with npm 10 (`npx npm@10 install --package-lock-only`) if npm versions disagree.
+  - CI uses `npm ci` on Node 24 (npm 11). Keep `package-lock.json` in sync with `package.json`; regenerate with npm 11 (`npx npm@11 install --package-lock-only`) if npm versions disagree.
   - Never merge a PR or deploy to production unless explicitly asked.
