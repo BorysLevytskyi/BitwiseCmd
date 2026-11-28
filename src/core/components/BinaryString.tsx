@@ -53,7 +53,7 @@ export default class BinaryStringView extends React.Component<BinaryStringViewPr
         return bits;
     }
 
-    createBits(bitChars: string[]): JSX.Element[] {
+    createBits(bitChars: string[]): React.JSX.Element[] {
         const allowFlipBits = this.props.allowFlipBits || false;
         const css = allowFlipBits ? ' flipable' : ''
 
@@ -84,7 +84,7 @@ export default class BinaryStringView extends React.Component<BinaryStringViewPr
         });
     }
 
-    splitIntoBytes(bits: JSX.Element[]) {
+    splitIntoBytes(bits: React.JSX.Element[]) {
         const bytes = [];
 
         var key = 0;

@@ -62,7 +62,7 @@ export default class BitwiseResultView extends React.Component<BitwiseResultView
         </React.Fragment>
     }
 
-    getRows(model: BitwiseResultViewModel, allowSignChange: boolean): JSX.Element[] {
+    getRows(model: BitwiseResultViewModel, allowSignChange: boolean): React.JSX.Element[] {
 
         const maxAnnotatedSize = this.props.annotateTypes ? model.items.map(i => i.maxBitSize).sort().reverse()[0] :0;        
         

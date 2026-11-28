@@ -1,3 +1,4 @@
+import type React from 'react';
 import log from 'loglevel';
 
 export const APP_VERSION = 11;
@@ -24,7 +25,7 @@ export type CommandResultView = {
 export type AppStateAttribute = keyof AppState;
 export type AppStateChangeHandler = (state: AppState, attribute : AppStateAttribute) => void;
 
-type ViewFactory = () => JSX.Element;
+type ViewFactory = () => React.JSX.Element;
 
 export default class AppState {
 

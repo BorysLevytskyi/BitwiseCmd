@@ -5,7 +5,7 @@ import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCaretDown, faCaretUp, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 
-function CookieDisclaimerFooter(props: { appState: AppState }): JSX.Element {
+function CookieDisclaimerFooter(props: { appState: AppState }): React.JSX.Element {
 
     const [expanded, setShowMore] = useState(false);
     const longCss = expanded ? " expanded" : " collapsed";
