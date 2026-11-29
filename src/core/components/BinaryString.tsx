@@ -1,5 +1,4 @@
 import React from 'react';
-import './BinaryString.css';
 
 export type BinaryStringViewProps = {
     allowFlipBits?: boolean;

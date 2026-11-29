@@ -4,9 +4,8 @@
     --text-color: white;
     --solid-bg-color: #121212;
     --font-family: Verdana, sans-serif;
-    --header-cmd-color: #c5c5c5; /* default fallback used for header-cmd unless overridden */
+    --header-cmd-color: #c5c5c5;
     --anchor-color: white;
-    --button-color: white;
     --indicator-color: #555;
     --on-color: white;
     --prefix-color: #999;

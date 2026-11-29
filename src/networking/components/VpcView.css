@@ -1,54 +1,29 @@
-.vpc-view .description {
-    vertical-align: middle;
-    text-align: right;
-}
-
 .vpc-view {
     margin-bottom: 20px;
-}
 
-.vpc-view  {
-    margin-bottom: 20px;
-}
+    & .description {
+        vertical-align: middle;
+        text-align: right;
+    }
 
-.vpc-view .host-part {
-    color: coral;
-}
+    & .host-part { color: var(--host-part-color, coral); }
+    & .subnet-part { color: var(--subnet-part-color, mediumseagreen); }
+    & .decimal-part { margin-left: 10px; }
+    & .part { border-bottom: solid 1px; }
+    & button { margin: 0 3px; }
 
-.vpc-view .subnet-part {
-    color:mediumseagreen;
-}
+    & .address-space {
+        font-size: 1.2em;
+        vertical-align: middle;
 
-.vpc-view .decimal-part {
-    margin-left: 10px;
-}
+        & button { margin: 0; }
+    }
 
-.vpc-view .part {
-    border-bottom: solid 1px;
-}
+    & .address-space-label {
+        font-size: 0.8em;
+        vertical-align: middle;
+    }
 
-.vpc-view .address-space button {
-    margin: 0;
-}
-
-.vpc-view .address-space {
-    font-size: 1.2em;
-    vertical-align: middle;
-}
-
-.vpc-view .address-space-label {
-    font-size: 0.8em;
-    vertical-align: center;
-}
-
-.vpc-view button {
-    margin:0 3px;
-}
-
-.vpc-view .address-container {
-    margin: 20px 0;
-}
-
-.vpc-view .tooltip-icon {
-    margin-left: 5px;
+    & .address-container { margin: 20px 0; }
+    & .tooltip-icon { margin-left: 5px; }
 }

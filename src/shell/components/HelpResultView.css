@@ -1,15 +1,16 @@
-.help ul { list-style-type: none; margin: 0; margin-left: 10px; margin-top: 0.2em; padding: 0;  }
-.help li { padding: 1px; margin-bottom: 5px;}
-/* Theme-specific styling moved to src/index.css via CSS variables */
-.help p { margin-top: 0.5em }
-.help .section {padding: 1em;}
-.help .panel-container {overflow: hidden;}
-.help .left-panel {float:left; margin-right: 1em;}
-.help .right-panel {float:left; }
-.help .section-title {font-weight: bold; font-size: 1.1em;}
-.help .important-note {padding: 5px; display: inline-block; margin-top: 5px;}
-@media (min-width: 1024px) {
-    .left-panel, .right-panel {
-        width: 45%;
+.help {
+    & ul { list-style-type: none; margin: 0.2em 0 0 10px; padding: 0; }
+    & li { padding: 1px; margin-bottom: 5px; }
+    & p { margin-top: 0.5em; }
+    & .section { padding: 1em; }
+    & .section-title { font-weight: bold; font-size: 1.1em; }
+    & .important-note { padding: 5px; display: inline-block; margin-top: 5px; }
+
+    /* Two columns side by side when they fit, stacked otherwise */
+    & .panel-container { display: flex; flex-wrap: wrap; align-items: flex-start; }
+    & .left-panel { margin-right: 1em; }
+
+    @media (width >= 1024px) {
+        & :is(.left-panel, .right-panel) { width: 45%; }
     }
 }

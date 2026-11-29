@@ -1,4 +1,12 @@
+.top-links {
+    position: absolute;
+    right: 2em;
+    top: 1em;
+    z-index: 2; /* above the header h1, which Bladerunner raises to z-index 1 */
+    display: flex;
+    align-items: flex-start;
+    list-style-type: none;
+    margin: 0;
 
-.top-links { position: absolute; right: 2em; top: 1em; list-style-type: none; margin: 0 }
-.top-links li { float: left; }
-.top-links a, .top-links button { display: inline-block; padding: 5px 10px}
+    & :is(a, button) { display: inline-block; padding: 5px 10px; }
+}

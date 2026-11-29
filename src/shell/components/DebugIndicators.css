@@ -1,2 +1,7 @@
-.debug-indicators { position: absolute; top: 3.5em; right: 0.1em}
-.debug-indicators span {display: block;}
+.debug-indicators {
+    position: absolute;
+    top: 3.5em;
+    right: 0.1em;
+
+    & span { display: block; }
+}

@@ -26,6 +26,7 @@
     "preview": "vite preview --port 3030",
     "release": "npm run build && gh-pages -d build --message Release",
     "deploy": "gh-pages -d build --message Release",
+    "lint:css": "stylelint \"src/**/*.css\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "serve-build": "npx http-server ./build -p 3030",
@@ -37,6 +38,8 @@
     "gh-pages": "^6.1.1",
     "http-server": "^14.1.1",
     "jsdom": "^31.0.1",
+    "stylelint": "^17.16.0",
+    "stylelint-config-recommended": "^18.0.0",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },

@@ -4,31 +4,42 @@ Scope
 - These instructions apply to the entire repository.
 
 Theme Styling Policy
-- Centralize all theme-related CSS (e.g., `.light`, `.dark`, `.midnight`, `.bladerunner`, and future themes) in `src/index.css` only.
+- Theme CSS lives only in `src/css/`:
+  - `theme-<name>.css` — one per theme (`.light`, `.dark`, `.midnight`, `.graphite`, `.bladerunner`): defines the theme's CSS variables on `.app-root.<name>`, plus any effects unique to that theme.
+  - `theme.css` — shared rules that apply those variables to the UI (`.app-root .component { color: var(--...) }`).
+  - `index.css` — imports the theme files, plus global element styles, layout and utilities.
 - Do NOT place theme-specific rules in component-scoped stylesheets (e.g., files under `src/shell/components/*.css`). Component CSS must remain theme-agnostic.
-- If a component needs theme-dependent styling, add/adjust the selectors in `src/index.css` that target the component’s markup (e.g., `.app-root.<theme> .component-selector { ... }`).
-- Prefer grouping theme rules together by theme block in `src/index.css` for readability and consistency.
+- If a component needs theme-dependent colors, read a variable in its CSS with a fallback (`color: var(--host-part-color, coral)`), or add a rule to `theme.css`; set per-theme values in the `theme-*.css` files. A new variable must be used somewhere — stylelint does not catch unused ones.
+- Hide theme effects behind the user's preferences where relevant (e.g., wrap animations in `@media (prefers-reduced-motion: no-preference)`).
 
 Layout Rules
-- Global layout modifiers that affect multiple views (e.g., centered vs. stretched layout) should also live in `src/index.css`.
+- Global layout modifiers that affect multiple views (e.g., centered vs. stretched layout) live in `src/css/index.css`.
+
+CSS Conventions
+- Use native CSS: nesting (`&`), `:is()`, range media queries (`@media (width <= 800px)`), `min()`/`clamp()`, `color-mix()` and space-separated `rgb()`. Vite (Lightning CSS) lowers syntax for the build targets, so no preprocessor is needed.
+- Avoid `!important`; fix specificity or set a variable instead (see `.cookie-disclaimer`).
+- Prefer flexbox/grid over floats and fluid sizes over fixed pixel widths with breakpoints.
+- Style keyboard focus with `:focus-visible`; never remove focus outlines globally.
+- In `src/css/index.css`, utilities (`.soft`, `.zero`, ...) come after component rules so they win at equal specificity.
+- Run `npm run lint:css` (stylelint, also run by CI) after changing CSS.
 
 Examples
-- Good: `src/index.css` — `.bladerunner .top-links button { color: #ff7fb0 }`
+- Good: `src/css/theme-bladerunner.css` — `.bladerunner .top-links :is(a, button):hover { text-shadow: ... }`
 - Avoid: `src/shell/components/TopLinks.css` — `.bladerunner .top-links button { ... }`
 
 Testing
-- After changing theme styles, verify all themes (Light/Dark/Midnight/Bladerunner) render legibly and that component CSS contains no theme-specific selectors.
+- After changing styles, verify all themes (Light/Dark/Midnight/Graphite/Bladerunner) render legibly, at desktop and phone widths, and that component CSS contains no theme-specific selectors.
 
 
 E2E Tests
 - End-to-end UI tests live in `e2e/` (WebdriverIO, separate `package.json`). See `e2e/AGENTS.md`.
 - Run locally against a build: `npm run build && npm run serve-build`, then `npm run e2e`.
-- CI (`.github/workflows/pr-ci.yml`) runs unit and e2e checks on every PR to `master`.
+- CI (`.github/workflows/pr-ci.yml`) runs CSS lint, unit and e2e checks on every PR to `master`.
 
 GitHub CLI and Actions
 - The `gh` CLI is installed and authenticated, so agents can open PRs and run, watch and debug GitHub Actions directly.
 - Workflows:
-  - `pr-ci.yml` — `unit` and `e2e` jobs; runs on PRs to `master` and pushes to `master`.
+  - `pr-ci.yml` — `unit` (CSS lint + unit tests) and `e2e` jobs; runs on PRs to `master` and pushes to `master`.
   - `deploy-to-production.yml` — manual (`workflow_dispatch`). Builds, runs e2e against the build, publishes to `gh-pages`, waits for bitwisecmd.com to serve the new commit, then runs e2e against production. Only trigger it when explicitly asked.
   - `manual-e2e.yml` — manual e2e run against any URL (input `base-url`, default `https://bitwisecmd.com`).
 - Common commands:

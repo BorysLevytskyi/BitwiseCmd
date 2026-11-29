@@ -1,38 +1,22 @@
 .settings-container {
     padding: 20px;
     display: inline-block;
-}
 
-.settings-container button {
-    text-decoration:  none;
-}
+    & button { text-decoration: none; }
+    & button svg { margin-right: 3px; }
+    & h3 { margin-top: 0; }
+    & .setting { margin-bottom: 10px; }
 
-.settings-container button svg {
-    margin-right: 3px;
-}
+    & .inner {
+        padding: 15px 20px;
+        border-radius: 5px;
+        width: 500px;
+    }
 
-.settings-container .inner {
-    padding: 15px 20px;
-    border-radius: 5px;
-    width: 500px;
+    & .description {
+        font-size: 0.85em;
+        padding: 0 0 0 40px;
+        margin: 0;
+        opacity: 0.8;
+    }
 }
-
-.settings-container h3 { 
-    margin-top: 0;
-}
-
-.settings-container .description {
-    font-size: 0.85em;
-    padding: 0;
-    margin: 0;
-    padding-left: 40px;
-    opacity: 0.8;
-}
-
-.settings-container .setting {
-    margin-bottom: 10px;
-}
-/* Theme-specific overrides belong in src/index.css per AGENTS.md */
-/* Ensure Settings aligns with centered layout */
-.app-root.layout-centered #settings.settings-container { display: block; }
-
