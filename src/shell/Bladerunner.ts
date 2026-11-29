@@ -1,4 +1,4 @@
-import AppState from "./AppState";
+import AppState, { Unsubscribe } from "./AppState";
 import log from 'loglevel';
 
 const LIGHTS_ON_KEY = 'lightsOn';
@@ -35,11 +35,11 @@ const startLightsIfWereOnAfterDelay = (): void => {
         log.info("Lights are off by user preference");
 };
 
-const addStateListener = (appState: AppState) => {
+const addStateListener = (appState: AppState): Unsubscribe => {
     
     let oldTheme = appState.uiTheme;
 
-    appState.onChange(() => {            
+    return appState.onChange(() => {
 
         log.info("App state changed, checking for lights theme. Current theme: " + appState.uiTheme + ", old theme: " + oldTheme);
         
@@ -55,14 +55,15 @@ const addStateListener = (appState: AppState) => {
     });
 };
 
-const start = (appState: AppState): void => {
+/** Starts the lights effect. Returns a function that stops listening to theme changes. */
+const start = (appState: AppState): Unsubscribe => {
 
     if(appState.uiTheme === 'bladerunner')
         startLightsIfWereOnAfterDelay();
     else 
         turnLightsOff();
 
-    addStateListener(appState);    
+    return addStateListener(appState);
 };
 
 const BladerunnerApi = { start, toggleLights };
