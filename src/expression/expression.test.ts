@@ -2,6 +2,13 @@ import { parser, ListOfNumbers, BitwiseOperation, Operand, Operator } from "./ex
 import { random } from "../core/utils";
 import { INT32_MAX_VALUE } from "../core/const";
 
+function pick<T>(items: T[]): T {
+    const item = items[random(0, items.length - 1)];
+    if (item === undefined)
+        throw new Error("Can't pick from an empty array");
+    return item;
+}
+
 describe("expression parser", () => {
 
     it("parses list of number expression", () => {
@@ -29,8 +36,8 @@ describe("expression parser", () => {
         expect(actual).toBeInstanceOf(ListOfNumbers);
 
         const expr = actual as ListOfNumbers;
-        expect(expr.children[0].getUnderlyingOperand().value.toString()).toBe('305419896');
-        expect(expr.children[1].getUnderlyingOperand().value.toString()).toBe('2863311360');
+        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('305419896');
+        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('2863311360');
     })
 
     it("parses addition operation", () => {
@@ -39,8 +46,8 @@ describe("expression parser", () => {
         
         expect(expr.children[1]).toBeInstanceOf(Operator);
         expect((expr.children[1] as Operator).operator).toBe("+");
-        expect(expr.children[0].getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1].getUnderlyingOperand().value.toString()).toBe('34')
+        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
+        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
     });
 
     it("parses multiplication operation", () => {
@@ -49,8 +56,8 @@ describe("expression parser", () => {
 
         expect(expr.children[1]).toBeInstanceOf(Operator);
         expect((expr.children[1] as Operator).operator).toBe("*");
-        expect(expr.children[0].getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1].getUnderlyingOperand().value.toString()).toBe('34')
+        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
+        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
     });
 
     it("parses division operation", () => {
@@ -59,8 +66,8 @@ describe("expression parser", () => {
 
         expect(expr.children[1]).toBeInstanceOf(Operator);
         expect((expr.children[1] as Operator).operator).toBe("/");
-        expect(expr.children[0].getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1].getUnderlyingOperand().value.toString()).toBe('34')
+        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
+        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
     });
 
     it("parses subtraction operation", () => {
@@ -69,8 +76,8 @@ describe("expression parser", () => {
 
         expect(expr.children[1]).toBeInstanceOf(Operator);
         expect((expr.children[1] as Operator).operator).toBe("-");
-        expect(expr.children[0].getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1].getUnderlyingOperand().value.toString()).toBe('34')
+        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
+        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
     });
 
     it("pares multiple operand expression", () => {       
@@ -182,7 +189,7 @@ describe("comparison with nodejs engine", () => {
 
         for(let i =0; i<1000; i++){
 
-            const sign = signs[random(0, signs.length-1)];
+            const sign = pick(signs);
             const isShift = sign.length > 1;
             const op1 = random(-INT32_MAX_VALUE, INT32_MAX_VALUE);
             const op2 = isShift ? random(0, 31) : random(-INT32_MAX_VALUE, INT32_MAX_VALUE);
@@ -266,7 +273,7 @@ describe("comparison with nodejs engine", () => {
         const signs = ["|", "&", "^"]
 
         for(let i =0; i<1000; i++){
-            const sign = signs[random(0, signs.length-1)];
+            const sign = pick(signs);
             const isShift = sign.length > 1;
             const op1 = random(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
             const op2 = isShift ? random(0, 63) : Number.MAX_SAFE_INTEGER;

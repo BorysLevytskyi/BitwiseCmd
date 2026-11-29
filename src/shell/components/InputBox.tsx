@@ -33,9 +33,10 @@ export default function InputBox({ onCommandEntered }: IInputBoxProps) {
 
         if (e.key === 'ArrowUp') {
             const newIndex = historyIndex.current + 1;
+            const entry = history.current[newIndex];
 
-            if (history.current.length > newIndex) {
-                input.value = history.current[newIndex];
+            if (entry !== undefined) {
+                input.value = entry;
                 historyIndex.current = newIndex;
             }
 
@@ -44,8 +45,12 @@ export default function InputBox({ onCommandEntered }: IInputBoxProps) {
         }
 
         if (e.key === 'ArrowDown') {
-            if (historyIndex.current > 0) {
-                input.value = history.current[--historyIndex.current];
+            const newIndex = historyIndex.current - 1;
+            const entry = history.current[newIndex];
+
+            if (newIndex >= 0 && entry !== undefined) {
+                input.value = entry;
+                historyIndex.current = newIndex;
             }
 
             e.preventDefault();

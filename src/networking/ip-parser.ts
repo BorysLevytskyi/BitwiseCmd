@@ -28,10 +28,10 @@ const ipAddressParser = {
         }
 
         const parsedObjects = matches.map(m => this.parseSingle(m.matches!, m.input));
-        const parsingErrors = parsedObjects.filter(p => p instanceof ParsingError);
+        const parsingError = parsedObjects.find(p => p instanceof ParsingError);
 
-        if(parsingErrors.length > 0) {
-            return parsingErrors[0];
+        if(parsingError !== undefined) {
+            return parsingError;
         }
 
         if(result.command !== null) {
@@ -80,10 +80,15 @@ const ipAddressParser = {
     parseSingle(matches : RegExpExecArray, input: string) : ParsedIpObject | ParsingError {
         const invalid = (n: number) => n < 0 || n > 255;
     
-        const first = parseInt(matches[1]);
-        const second = parseInt(matches[2]);
-        const third = parseInt(matches[3]);
-        const fourth = parseInt(matches[4]);
+        const [, firstStr, secondStr, thirdStr, fourthStr] = matches;
+
+        if(firstStr === undefined || secondStr === undefined || thirdStr === undefined || fourthStr === undefined)
+            return new ParsingError(`${input} is not a valid IP address`);
+
+        const first = parseInt(firstStr);
+        const second = parseInt(secondStr);
+        const third = parseInt(thirdStr);
+        const fourth = parseInt(fourthStr);
 
         if(invalid(first) || invalid(second) || invalid(third) || invalid(fourth))
             return new ParsingError(`${input} doesn't represent a valid IP address space`);

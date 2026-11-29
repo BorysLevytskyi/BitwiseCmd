@@ -24,13 +24,7 @@ class ExpressionParser {
 
     canParse (input: string) : boolean {
         const trimmed = input.replace(/^\s+|\s+$/, '');
-        let i = this.factories.length-1;
-        for(;i>=0;i--) {
-            if(this.factories[i].canCreate(trimmed)){
-                return true;
-            }
-        }
-        return false;
+        return this.factories.some(f => f.canCreate(trimmed));
     };
 
     parse (input: string) : Expression | null {
@@ -98,6 +92,9 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
 
         const operator = m[1],
             num = m[2];
+
+        if (num === undefined)
+            throw new Error(`Can't parse operand in "${m[0]}"`);
 
         let parsed = null;
 
