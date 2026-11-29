@@ -26,7 +26,7 @@ export default class BitwiseResultViewModel {
     allowFlipBits: boolean;
     annotateDataTypes: boolean;
 
-    constructor({ emphasizeBytes = false, allowFlipBits = false, annotateDataTypes = false} : Config) {
+    constructor({ emphasizeBytes, allowFlipBits, annotateDataTypes } : Config) {
         this.emphasizeBytes = emphasizeBytes;
         this.annotateDataTypes = annotateDataTypes;
         this.items = [];
@@ -180,6 +180,6 @@ export default class BitwiseResultViewModel {
             });
         }
 
-        throw new Error("Cannot build BitwiseExpressionViewModel out of expression " + expr);
+        throw new Error("Cannot build BitwiseExpressionViewModel out of expression " + expr.expressionString);
     }
 }

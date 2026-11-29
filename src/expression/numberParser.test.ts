@@ -1,4 +1,3 @@
-import exp from 'constants';
 import { asIntN } from '../core/utils';
 import {numberParser, ParsedNumber} from './numberParser';
 import { UINT16_MAX_VALUE, UINT32_MAX_VALUE, UINT64_MAX_VALUE, UINT8_MAX_VALUE } from '../core/const';

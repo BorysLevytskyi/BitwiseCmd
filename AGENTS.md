@@ -23,6 +23,10 @@ CSS Conventions
 - In `src/css/index.css`, utilities (`.soft`, `.zero`, ...) come after component rules so they win at equal specificity.
 - Run `npm run lint:css` (stylelint, also run by CI) after changing CSS.
 
+TypeScript Linting
+- Run `npm run lint` (Oxlint with type-aware rules, also run by CI) after changing TS/TSX. Errors fail CI; warnings are cleanup backlog (see `modernize.md`).
+- Config is `.oxlintrc.json`. ESLint/typescript-eslint is not used because they need the JS compiler API, which TypeScript 7 no longer ships; Oxlint's type-aware mode (`oxlint-tsgolint`) is built on TypeScript 7 itself.
+
 Examples
 - Good: `src/css/theme-bladerunner.css` — `.bladerunner .top-links :is(a, button):hover { text-shadow: ... }`
 - Avoid: `src/shell/components/TopLinks.css` — `.bladerunner .top-links button { ... }`

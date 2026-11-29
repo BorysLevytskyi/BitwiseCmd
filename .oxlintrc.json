@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "oxc", "unicorn", "vitest"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
+  "env": { "browser": true, "es2024": true },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/react-in-jsx-scope": "off",
+
+    "typescript/require-array-sort-compare": "error",
+    "typescript/unbound-method": "warn",
+    "typescript/no-unsafe-type-assertion": "off",
+    "typescript/no-unsafe-class-instance-assignment": "off",
+    "typescript/restrict-template-expressions": "off",
+
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "no-var": "warn",
+    "prefer-const": "warn",
+    "no-underscore-dangle": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-new-array": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "rules": {
+        "no-eval": "off",
+        "typescript/unbound-method": "off",
+        "vitest/expect-expect": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/require-to-throw-message": "off",
+        "vitest/no-disabled-tests": "warn"
+      }
+    }
+  ],
+  "ignorePatterns": ["build/**", "e2e/**", "public/**", "TEMP_whats.tsx"]
+}

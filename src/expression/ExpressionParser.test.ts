@@ -1,11 +1,3 @@
-import Operator from "./Operator";
-import { Operand } from "./expression";
-import { ExpressionElement } from "./expression-interfaces";
-import { type } from "os";
-import { InputType } from "zlib";
-import exp from "constants";
-
-const NUMBER_REGEX = /./;
 
 type TokenDef = {
     regex: RegExp,
@@ -38,7 +30,7 @@ const TOKENS: TokenDef[] = [
     { regex: /^<</, type: "operator-rightshift"},
     { regex: /^\^/, type: "operator-xor"},
     { regex: /^\|/, type: "operator-or"},
-    { regex: /^\&/, type: "operator-and"},
+    { regex: /^&/, type: "operator-and"},
     { regex: /^~/, type: "operator-not"},
     { regex: hexRegex, type: "scalar-hex" },
     { regex: binRegex, type: "scalar-binary" },
@@ -46,7 +38,6 @@ const TOKENS: TokenDef[] = [
     { regex: /^\s+/, type: "whitespace", skip: true }
 ];
 
-type parentFactory = (children : TreeNode[]) => TreeNode;
 
 function tokenize(input: string): Token[] {
     let cur = input;
@@ -87,7 +78,6 @@ function parse(tokens: Token[]) : TreeNode[] {
     for(var i = 0; i<tokens.length; i++) {
 
         const c = tokens[i];
-        const n = i < tokens.length-1 ? tokens[i+1] : null;
 
         if(c.type.startsWith("scalar")) {
             nodes.push({ image: c.value, type: "scalar", children:[] });

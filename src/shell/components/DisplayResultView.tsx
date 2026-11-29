@@ -22,7 +22,7 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
         const [copied, setCopied] = useState(false);
         const copiedText = copied ? 'copied' : '';
 
-        async function copyLink(e: any) {
+        async function copyLink() {
             try {
                 await navigator.clipboard.writeText(link);
                 setCopied(true);
@@ -38,7 +38,7 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
                         <div className="input mono">
                                 <span className="cur">&gt;</span>
                                 <span className="input-string">{props.input}</span>
-                                    <a className="hashLink" title="Copy link for this expression" onClick={async (e) => {return await copyLink(e)}} href={link}>
+                                    <a className="hashLink" title="Copy link for this expression" onClick={async () => {return await copyLink()}} href={link}>
                                         <FontAwesomeIcon className="icon" icon={copied ? faCheck : faLink} size="xs" />
                                     </a>
                                     <span className='soft hashLink'>{copiedText}</span>
