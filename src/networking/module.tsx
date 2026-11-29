@@ -3,7 +3,7 @@ import AppState from '../shell/AppState';
 import { CmdShell, CommandInput, CommandOptions } from '../shell/cmd';
 import ErrorResultView from '../shell/components/ErrorResultView';
 import IpAddressView from './components/IpAddressView';
-import ipAddressParser, {ParsingError, ParsedIpObject} from './ip-parser';
+import ipAddressParser, {ParsingError} from './ip-parser';
 import { IpAddress, IpAddressWithSubnetMask, SubnetCommand, VpcCommand } from "./models";
 import log from 'loglevel';
 import SubnetView from './components/SubnetView';
@@ -27,25 +27,25 @@ const networkingAppModule = {
                     return;
 
                 if(result instanceof ParsingError) {
-                    appState.addCommandResult(c.input, () => <ErrorResultView errorMessage={(result as ParsingError).errorMessage} />);
+                    appState.addCommandResult(c.input, () => <ErrorResultView errorMessage={result.errorMessage} />);
                     return;
                 }
 
                 if(result instanceof SubnetCommand) {
-                    appState.addCommandResult(c.input, () => <SubnetView subnet={result as SubnetCommand} />);
+                    appState.addCommandResult(c.input, () => <SubnetView subnet={result} />);
                     trackCommand('SubnetCommand', c.options);
                     return;
                 }
 
                 if(result instanceof VpcCommand) {
-                    appState.addCommandResult(c.input, () => <VpcView vpc={result as VpcCommand} />);
+                    appState.addCommandResult(c.input, () => <VpcView vpc={result} />);
                     trackCommand('VpcCommand', c.options);
                     return;
                 }
 
                 const ipAddresses : IpAddress[] = [];
                 
-                (result as ParsedIpObject[]).forEach(r => {
+                result.forEach(r => {
                     if(r instanceof IpAddressWithSubnetMask)
                     {
                         ipAddresses.push(r.ipAddress);
@@ -67,7 +67,7 @@ const networkingAppModule = {
 }
 
 function trackCommand(action: string, ops: CommandOptions) {
-    if(ops.doNotTrack !== true) {
+    if(!ops.doNotTrack) {
         sendAnalyticsEvent({
             eventCategory: "NetworkingCommand",
             eventAction: action

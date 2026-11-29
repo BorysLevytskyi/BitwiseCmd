@@ -24,7 +24,7 @@ CSS Conventions
 - Run `npm run lint:css` (stylelint, also run by CI) after changing CSS.
 
 TypeScript Linting
-- Run `npm run lint` (Oxlint with type-aware rules, also run by CI) after changing TS/TSX. Errors fail CI; warnings are cleanup backlog (see `modernize.md`).
+- Run `npm run lint` (Oxlint with type-aware rules, also run by CI) after changing TS/TSX. It runs with `--deny-warnings`, so warnings fail CI too: fix them, or turn the rule off in `.oxlintrc.json` if it does not fit the codebase.
 - Config is `.oxlintrc.json`. ESLint/typescript-eslint is not used because they need the JS compiler API, which TypeScript 7 no longer ships; Oxlint's type-aware mode (`oxlint-tsgolint`) is built on TypeScript 7 itself.
 
 Examples
@@ -43,7 +43,7 @@ E2E Tests
 GitHub CLI and Actions
 - The `gh` CLI is installed and authenticated, so agents can open PRs and run, watch and debug GitHub Actions directly.
 - Workflows:
-  - `pr-ci.yml` — `unit` (CSS lint + unit tests) and `e2e` jobs; runs on PRs to `master` and pushes to `master`.
+  - `pr-ci.yml` — `unit` (CSS lint, TS lint, unit tests) and `e2e` jobs; runs on PRs to `master` and pushes to `master`.
   - `deploy-to-production.yml` — manual (`workflow_dispatch`). Builds, runs e2e against the build, publishes to `gh-pages`, waits for bitwisecmd.com to serve the new commit, then runs e2e against production. Only trigger it when explicitly asked.
   - `manual-e2e.yml` — manual e2e run against any URL (input `base-url`, default `https://bitwisecmd.com`).
 - Common commands:

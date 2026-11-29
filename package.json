@@ -17,8 +17,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
-    "uuid": "^14.0.3",
-    "web-vitals": "^6.2.3"
+    "uuid": "^14.0.3"
   },
   "scripts": {
     "start": "vite",
@@ -26,7 +25,7 @@
     "preview": "vite preview --port 3030",
     "release": "npm run build && gh-pages -d build --message Release",
     "deploy": "gh-pages -d build --message Release",
-    "lint": "oxlint --type-aware",
+    "lint": "oxlint --type-aware --deny-warnings",
     "lint:css": "stylelint \"src/**/*.css\"",
     "test": "vitest run",
     "test:watch": "vitest",

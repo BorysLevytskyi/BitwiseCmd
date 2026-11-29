@@ -52,7 +52,7 @@ class ListOfNumbersExpressionFactory implements IExpressionParserFactory
         return input.split(' ')
             .filter(p => p.length > 0)
             .map(p => numberParser.caseParse(p))
-            .filter(n => n === false)
+            .filter(n => !n)
             .length === 0;
     };
 
@@ -109,9 +109,9 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
         }
 
         if(operator === undefined || operator === null) {
-            return parsed as Operator;
+            return parsed;
         } else {
-            return new Operator(parsed as Operand, operator);
+            return new Operator(parsed, operator);
         }
     };
 

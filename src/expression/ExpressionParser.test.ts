@@ -112,7 +112,7 @@ it("parsers tokenized list of numbers expression", () => {
     expect(expr.length).toBe(3);
 });
 
-it.skip("parsers tokenized parenthesis expression", () => {
+it("parsers tokenized parenthesis expression", () => {
     const tokens = tokenize("(1)");
     const expr = parse(tokens);
 

@@ -31,7 +31,7 @@ export default class BitwiseResultViewModel {
         this.annotateDataTypes = annotateDataTypes;
         this.items = [];
         this.maxNumberOfBits = 0;
-        this.allowFlipBits = allowFlipBits === true;
+        this.allowFlipBits = allowFlipBits;
     }
 
     static buildListOfNumbers(expr : ListOfNumbers, config : Config) {

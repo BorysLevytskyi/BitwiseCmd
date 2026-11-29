@@ -36,7 +36,7 @@ describe('parser tests', () => {
 
         const obj = (actual as ParsedIpObject[])[0];
         expect(obj).toBeInstanceOf(IpAddressWithSubnetMask);
-        expect(obj!.toString()).toBe('127.0.0.1/24');
+        expect(obj.toString()).toBe('127.0.0.1/24');
         expect((obj as IpAddressWithSubnetMask).maskBits).toBe(24);
     });
 
@@ -48,12 +48,12 @@ describe('parser tests', () => {
 
         const first = (actual as ParsedIpObject[])[0];
         expect(first).toBeInstanceOf(IpAddressWithSubnetMask);
-        expect(first!.toString()).toBe('127.0.0.1/24');
+        expect(first.toString()).toBe('127.0.0.1/24');
         expect((first as IpAddressWithSubnetMask).maskBits).toBe(24);
 
         const second = (actual as ParsedIpObject[])[1];
         expect(second).toBeInstanceOf(IpAddress);
-        expect(second!.toString()).toBe('255.255.1.1');
+        expect(second.toString()).toBe('255.255.1.1');
     });
 
     it('parses subnet command', () => {

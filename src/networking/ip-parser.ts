@@ -31,7 +31,7 @@ const ipAddressParser = {
         const parsingErrors = parsedObjects.filter(p => p instanceof ParsingError);
 
         if(parsingErrors.length > 0) {
-            return parsingErrors[0] as ParsingError;
+            return parsingErrors[0];
         }
 
         if(result.command !== null) {

@@ -20,7 +20,7 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 
 - [x] Oxlint with type-aware rules (`.oxlintrc.json`). ESLint + `typescript-eslint` is not an option: it needs the JS compiler API that TypeScript 7 dropped
 - [x] Add `npm run lint` and run it in CI alongside `lint:css`
-- [ ] Clear remaining lint warnings (mostly `no-var`, covered by item 4), then consider `--deny-warnings` in CI
+- [x] Clear remaining lint warnings, then run with `--deny-warnings` in CI
 
 ## 4. Syntax cleanups
 
@@ -29,22 +29,22 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 - [x] `Object.assign({}, X)` → `{ ...X }`
 - [x] `.substr()` → `.slice()` (`core/utils.tsx`)
 - [x] Replace `any` in components (`BinaryString` event, `onValueChanged: any`, `(err as any).message`)
-- [ ] Replace remaining `any` (`cmd.command` handler, `logLines`, `window` in `analytics.ts`)
-- [ ] Drop `core/is.ts` in favor of `typeof` / `Array.isArray` (or make them real `obj is T` type guards)
+- [x] Replace remaining `any` (`cmd.command` handler, `logLines`, `window` in `analytics.ts`)
+- [x] Drop `core/is.ts` in favor of `typeof` / `Array.isArray` (or make them real `obj is T` type guards)
 - [x] Remove dead code: `enableNewUi = ... || true` in `AppRoot`, commented-out block in `cmd.ts`, web-vitals comments in `index.tsx`
 - [x] Fix typos (`DEFUALT_COMMAND_OPTIONS`)
 
 ## 5. Dependencies and config
 
 - [ ] Move `@testing-library/*`, `@types/*`, `typescript` to `devDependencies`
-- [ ] Remove unused `web-vitals` and `src/reportWebVitals.ts`
+- [x] Remove unused `web-vitals` and `src/reportWebVitals.ts`
 - [ ] Replace `uuid` with `crypto.randomUUID()`
 - [ ] Bump tsconfig `target` to `es2022`+; consider `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noUnusedLocals`/`noUnusedParameters`
 - [ ] Delete stray `TEMP_whats.tsx` from the repo root
 
 ## 6. State persistence
 
-- [ ] Merge persisted data with defaults (`{ ...DEFAULT_DATA, ...parsed }`) instead of a bare `JSON.parse(...) as PersistedAppData`; simplify the defaulting in the `AppState` constructor
+- [x] Merge persisted data with defaults (`{ ...DEFAULT_DATA, ...parsed }`) instead of a bare `JSON.parse(...) as PersistedAppData`; simplify the defaulting in the `AppState` constructor
 - [ ] Type `uiTheme` as a union of theme names and `env` as `Env`
 - [ ] Replace random `generateKey()` with an incrementing counter
 
