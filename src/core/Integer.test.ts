@@ -1,5 +1,5 @@
 import { Integer } from "./Integer"
-import { INT32_MAX_VALUE, UINT32_MAX_VALUE } from "./const";
+import { UINT32_MAX_VALUE } from "./const";
 
 it('toString for unsigned', () => {
     const s = Integer.unsigned(4294967295).toString(2)

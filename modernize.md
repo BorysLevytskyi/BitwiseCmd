@@ -17,8 +17,9 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 
 ## 3. Add a TS/TSX linter
 
-- [ ] ESLint 9 flat config + `typescript-eslint` + `eslint-plugin-react-hooks` (or Oxlint/Biome)
-- [ ] Add `npm run lint` and run it in CI alongside `lint:css`
+- [x] Oxlint with type-aware rules (`.oxlintrc.json`). ESLint + `typescript-eslint` is not an option: it needs the JS compiler API that TypeScript 7 dropped
+- [x] Add `npm run lint` and run it in CI alongside `lint:css`
+- [ ] Clear remaining lint warnings (mostly `no-var`, covered by item 4), then consider `--deny-warnings` in CI
 
 ## 4. Syntax cleanups
 

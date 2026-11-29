@@ -46,6 +46,10 @@ export default class Operand implements ExpressionElement {
         return this;
     }
 
+    toString(): string {
+        return this.value.toString();
+    }
+
     static validateSupported(num : Integer) {
         
         if(num.signed && (num.value < INT64_MIN_VALUE || num.value > INT64_MAX_VALUE)) {

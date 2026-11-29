@@ -1,4 +1,4 @@
-import { CmdShell, ICommandHandler } from "./cmd";
+import { CmdShell } from "./cmd";
 
 describe("CmdShell", () => {
     it("simple command", () => {
@@ -29,7 +29,7 @@ describe("CmdShell", () => {
 
         var handler = {
             canHandle: function(input: string) : boolean { return input === "test2"; },
-            handle: function (input: string)  { }
+            handle: function ()  { }
         };
 
         vi.spyOn(handler, "handle");
