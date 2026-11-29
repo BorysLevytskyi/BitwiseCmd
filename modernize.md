@@ -1,0 +1,51 @@
+# Modernization Checklist
+
+Recommendations for modernizing the BitwiseCmd codebase, roughly in priority order.
+
+## 1. Convert class components to hooks
+
+- [ ] Expose `subscribe()` / `getSnapshot()` on `AppState` and read it via `useSyncExternalStore` (add a `useAppState(selector)` hook)
+- [ ] `AppRoot`: replace deprecated `componentWillMount`, fix the never-unsubscribed `appState.onChange()` listener, stop copying the whole mutable `AppState` into component state
+- [ ] `BitwiseResultView` / `ExpressionElementTableRow`: replace `forceUpdate()` (caused by in-place operand mutation) with `useReducer`/immutable updates; `maxSeenLengthNumberOfBits` → `useRef`
+- [ ] `BinaryString` to function component
+- [ ] `InputBox` to function component
+- [ ] `IpAddressView` to function component
+
+## 2. Fix numeric sort bug in `BitwiseResultView`
+
+- [x] `src/expression/components/BitwiseResultView.tsx` — `model.items.map(i => i.maxBitSize).sort().reverse()[0]` sorts numbers as strings (`[8, 16]` → max `8`). Replace with `Math.max(...)` and cover with a test.
+
+## 3. Add a TS/TSX linter
+
+- [ ] ESLint 9 flat config + `typescript-eslint` + `eslint-plugin-react-hooks` (or Oxlint/Biome)
+- [ ] Add `npm run lint` and run it in CI alongside `lint:css`
+
+## 4. Syntax cleanups
+
+- [ ] `var` → `const`/`let` (`calc.ts`, `formatter.ts`, `hash.ts`, `BinaryString.tsx`, `appStateStore.ts`, ...)
+- [ ] `x !== null && x !== undefined ? x : y` → `x ?? y` (`AppState`, `formatter`, ...)
+- [ ] `Object.assign({}, X)` → `{ ...X }`
+- [ ] `.substr()` → `.slice()` (`core/utils.tsx`)
+- [ ] Replace `any` with `unknown` or real types (`BinaryString` event, `onValueChanged: any`, `(err as any).message`)
+- [ ] Drop `core/is.ts` in favor of `typeof` / `Array.isArray` (or make them real `obj is T` type guards)
+- [ ] Remove dead code: `enableNewUi = ... || true` in `AppRoot`, commented-out block in `cmd.ts`, web-vitals comments in `index.tsx`
+- [ ] Fix typos (`DEFUALT_COMMAND_OPTIONS`)
+
+## 5. Dependencies and config
+
+- [ ] Move `@testing-library/*`, `@types/*`, `typescript` to `devDependencies`
+- [ ] Remove unused `web-vitals` and `src/reportWebVitals.ts`
+- [ ] Replace `uuid` with `crypto.randomUUID()`
+- [ ] Bump tsconfig `target` to `es2022`+; consider `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noUnusedLocals`/`noUnusedParameters`
+- [ ] Delete stray `TEMP_whats.tsx` from the repo root
+
+## 6. State persistence
+
+- [ ] Merge persisted data with defaults (`{ ...DEFAULT_DATA, ...parsed }`) instead of a bare `JSON.parse(...) as PersistedAppData`; simplify the defaulting in the `AppState` constructor
+- [ ] Type `uiTheme` as a union of theme names and `env` as `Env`
+- [ ] Replace random `generateKey()` with an incrementing counter
+
+## 7. Smaller items
+
+- [ ] Typed command registry in `module.tsx` files (`{ match, render }`) for easier testing
+- [ ] `WhatsNewResultView`: fix invalid nested `<p>` and render the changelog from a data array
