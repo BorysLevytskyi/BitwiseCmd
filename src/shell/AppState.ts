@@ -1,7 +1,12 @@
 import type React from 'react';
 import log from 'loglevel';
+import type { Env } from './interfaces';
 
 export const APP_VERSION = 11;
+
+export const UI_THEMES = ['dark', 'light', 'midnight', 'graphite', 'bladerunner'] as const;
+export type UiTheme = typeof UI_THEMES[number];
+const DEFAULT_THEME: UiTheme = 'dark';
 
 export type PersistedAppData = {
     emphasizeBytes: boolean;
@@ -33,12 +38,12 @@ export default class AppState {
     version: number = APP_VERSION;
     emphasizeBytes: boolean;
     debugMode: boolean = false;
-    uiTheme: string;
+    uiTheme: UiTheme;
     changeHandlers: AppStateChangeHandler[] = [];
     commandResults: CommandResultView[] = [];
     persistedVersion: number;
     wasOldVersion: boolean;
-    env: string;
+    env: Env;
     pageVisitsCount: number;
     donationClicked: boolean;
     showSettings: boolean = false;
@@ -49,7 +54,7 @@ export default class AppState {
     /** Incremented on every change. Used as the snapshot for `useSyncExternalStore`. */
     revision: number = 0;
 
-    constructor(persistData: PersistedAppData, env: string) {
+    constructor(persistData: PersistedAppData, env: Env) {
 
         this.env = env;
 
@@ -109,7 +114,7 @@ export default class AppState {
         this.changeHandlers.forEach(h => h(this, attribute));
     }
 
-    setUiTheme(theme: string) {
+    setUiTheme(theme: UiTheme) {
         
         const normalized = normalizeTheme(theme);
 
@@ -179,11 +184,15 @@ export default class AppState {
     }
 };
 
+let lastKey = 0;
+
+/** Unique key for a command result, for React lists. */
 function generateKey(): number {
-    return Math.ceil(Math.random() * 10000000) ^ Date.now(); // Because why the hell not...
+    return ++lastKey;
 }
 
-function normalizeTheme(theme: string): string {
+/** Maps a stored theme name to a known theme: the legacy 'iron' is now 'graphite', and unknown names fall back to the default. */
+function normalizeTheme(theme: string): UiTheme {
     if (theme === 'iron') return 'graphite';
-    return theme;
+    return (UI_THEMES as readonly string[]).includes(theme) ? theme as UiTheme : DEFAULT_THEME;
 }

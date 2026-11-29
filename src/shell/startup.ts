@@ -13,7 +13,7 @@ const STARTUP_COMMAND_KEY = 'StartupCommand';
 const DEFAULT_COMMANDS = ['help', '192.168.0.1/8', '12|-2&107', '4 0b1000000 0x1f0'];
 
 function bootstrapAppData() : StartupAppData {
-    const env = window.location.host === "bitwisecmd.com" ? 'prod' : 'stage';
+    const env: Env = window.location.host === "bitwisecmd.com" ? 'prod' : 'stage';
 
     setupLogger(env);
 
@@ -27,7 +27,7 @@ function bootstrapAppData() : StartupAppData {
 }
 
 
-function createAppState(env:string) {
+function createAppState(env: Env) {
     const stateData = appStateStore.getPersistedData();
     const appState = new AppState(stateData, env);
     appStateStore.watch(appState);
