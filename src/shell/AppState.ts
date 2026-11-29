@@ -24,6 +24,7 @@ export type CommandResultView = {
 
 export type AppStateAttribute = keyof AppState;
 export type AppStateChangeHandler = (state: AppState, attribute : AppStateAttribute) => void;
+export type Unsubscribe = () => void;
 
 type ViewFactory = () => React.JSX.Element;
 
@@ -45,6 +46,8 @@ export default class AppState {
     dimExtraBits: boolean = false;
     cookieDisclaimerHidden: boolean = false;
     centeredLayout: boolean = true;
+    /** Incremented on every change. Used as the snapshot for `useSyncExternalStore`. */
+    revision: number = 0;
 
     constructor(persistData: PersistedAppData, env: string) {
 
@@ -65,7 +68,7 @@ export default class AppState {
 
     addCommandResult(input: string, view: ViewFactory) {
         const key = generateKey();
-        this.commandResults.unshift({ key, input, view });
+        this.commandResults = [{ key, input, view }, ...this.commandResults];
         log.debug(`command result added: ${input}`);
         this.triggerChanged('commandResults');
     }
@@ -79,7 +82,7 @@ export default class AppState {
         if (index < 0 || index >= this.commandResults.length)
             return;
 
-        this.commandResults.splice(index, 1);
+        this.commandResults = this.commandResults.filter((_, i) => i !== index);
         this.triggerChanged('commandResults');
     }
 
@@ -88,11 +91,21 @@ export default class AppState {
         this.triggerChanged('emphasizeBytes');
     }
 
-    onChange(handler: AppStateChangeHandler) {
+    onChange(handler: AppStateChangeHandler): Unsubscribe {
         this.changeHandlers.push(handler);
+        return () => {
+            this.changeHandlers = this.changeHandlers.filter(h => h !== handler);
+        };
     }
 
+    /** `subscribe` for `useSyncExternalStore`. An arrow function, so it can be passed around unbound. */
+    subscribe = (listener: () => void): Unsubscribe => this.onChange(() => listener());
+
+    /** `getSnapshot` for `useSyncExternalStore`. */
+    getSnapshot = (): number => this.revision;
+
     triggerChanged(attribute: AppStateAttribute) {
+        this.revision++;
         this.changeHandlers.forEach(h => h(this, attribute));
     }
 

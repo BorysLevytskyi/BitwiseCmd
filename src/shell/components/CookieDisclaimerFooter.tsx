@@ -2,17 +2,19 @@ import { useState } from "react";
 import "./CookieDisclaimerFooter.css";
 import AppState from "../AppState";
 import React from "react";
+import useAppState from "../useAppState";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCaretDown, faCaretUp, faCircleXmark } from "@fortawesome/free-solid-svg-icons";
 
 function CookieDisclaimerFooter(props: { appState: AppState }): React.JSX.Element {
 
     const [expanded, setShowMore] = useState(false);
+    const hidden = useAppState(props.appState, s => s.cookieDisclaimerHidden);
     const longCss = expanded ? " expanded" : " collapsed";
     const shortCss = expanded ? " collapsed" : " expanded";
     const buttonText = expanded ? "Read Less" : "Read More";
 
-    if (props.appState.cookieDisclaimerHidden)
+    if (hidden)
         return <React.Fragment></React.Fragment>;
 
     return <div className="cookie-disclaimer">

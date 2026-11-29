@@ -35,11 +35,15 @@ const shellModule = {
         });
         cmd.command("about", (c: CommandInput) => appState.addCommandResult(c.input, () => <AboutResultView />));
         cmd.command("whatsnew", (c: CommandInput) => appState.addCommandResult(c.input, () => <WhatsnewResultView />));
-        cmd.command("guid", (c: CommandInput) => appState.addCommandResult(c.input, () => <TextResultView text={uuid()} />));
+        cmd.command("guid", (c: CommandInput) => {
+            const guid = uuid();
+            appState.addCommandResult(c.input, () => <TextResultView text={guid} />);
+        });
         cmd.command("-notrack", () => {});
         cmd.command("-debug", (c: CommandInput) => {
             appState.toggleDebugMode();
-            appState.addCommandResult(c.input, () => <TextResultView text={`Debug Mode: ${appState.debugMode}`}/>);
+            const text = `Debug Mode: ${appState.debugMode}`;
+            appState.addCommandResult(c.input, () => <TextResultView text={text}/>);
         }); 
         cmd.command('-annotate:on', () => appState.toggleAnnotateTypes(true))
         cmd.command('-annotate:off', () => appState.toggleAnnotateTypes(false))

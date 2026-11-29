@@ -1,17 +1,18 @@
 import AppState from "../AppState";
-import React from "react";
+import useAppState from "../useAppState";
 import './DebugIndicators.css';
 
 function DebugIndicators(props:  {appState: AppState}) {
 
     const list = [];
     const state = props.appState;
+    const debugMode = useAppState(state, s => s.debugMode);
 
-    if(props.appState.env !== 'prod') {
+    if(state.env !== 'prod') {
         list.push(state.env);
     }
 
-    if(props.appState.debugMode) {
+    if(debugMode) {
         list.push("debug");
     }
 
