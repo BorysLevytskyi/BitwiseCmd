@@ -1,4 +1,3 @@
-import React from 'react';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import { faEnvelope, faDonate } from "@fortawesome/free-solid-svg-icons";
 import { faGithub} from "@fortawesome/free-brands-svg-icons";

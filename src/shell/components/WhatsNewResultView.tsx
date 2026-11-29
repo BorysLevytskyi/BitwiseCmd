@@ -1,4 +1,3 @@
-import React from 'react';
 import CommandLink from '../../core/components/CommandLink';
 import './WhatsNewResultView.css';
 

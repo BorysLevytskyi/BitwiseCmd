@@ -1,8 +1,6 @@
-import React from 'react';
-import {v4 as uuid} from 'uuid';
 import { sendAnalyticsEvent } from './analytics';
-import AppState from './AppState';
-import { CmdShell, CommandInput } from './cmd';
+import type AppState from './AppState';
+import type { CmdShell, CommandInput } from './cmd';
 import AboutResultView from './components/AboutResultView';
 import DonateResultView from './components/DonateResultView';
 import ErrorResultView from './components/ErrorResultView';
@@ -36,7 +34,7 @@ const shellModule = {
         cmd.command("about", (c: CommandInput) => appState.addCommandResult(c.input, () => <AboutResultView />));
         cmd.command("whatsnew", (c: CommandInput) => appState.addCommandResult(c.input, () => <WhatsnewResultView />));
         cmd.command("guid", (c: CommandInput) => {
-            const guid = uuid();
+            const guid = crypto.randomUUID();
             appState.addCommandResult(c.input, () => <TextResultView text={guid} />);
         });
         cmd.command("-notrack", () => {});

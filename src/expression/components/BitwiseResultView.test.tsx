@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import BitwiseResultView from './BitwiseResultView';
 import { parser } from '../expression';
-import { Expression } from '../expression-interfaces';
+import type { Expression } from '../expression-interfaces';
 
 function renderExpression(input: string, annotateTypes: boolean) {
     const expression = parser.parse(input) as Expression;

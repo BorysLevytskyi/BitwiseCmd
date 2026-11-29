@@ -1,4 +1,4 @@
-import { Operand } from "./expression";
+import type { Operand } from "./expression";
 
 export interface Expression
 {

@@ -1,6 +1,5 @@
-import React from 'react';
-import AppState from '../shell/AppState';
-import { CmdShell, CommandInput, CommandOptions } from '../shell/cmd';
+import type AppState from '../shell/AppState';
+import type { CmdShell, CommandInput, CommandOptions } from '../shell/cmd';
 import ErrorResultView from '../shell/components/ErrorResultView';
 import IpAddressView from './components/IpAddressView';
 import ipAddressParser, {ParsingError} from './ip-parser';

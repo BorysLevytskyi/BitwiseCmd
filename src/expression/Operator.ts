@@ -1,6 +1,6 @@
 import calc from '../core/calc';
 import Operand from './Operand';
-import { ExpressionElement } from './expression-interfaces';
+import type { ExpressionElement } from './expression-interfaces';
 
 export default class Operator implements ExpressionElement {
     operand: ExpressionElement;

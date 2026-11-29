@@ -1,4 +1,3 @@
-import React from 'react';
 
 function ErrorResultView(props : {errorMessage:string}) {
     

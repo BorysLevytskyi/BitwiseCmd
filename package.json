@@ -8,16 +8,9 @@
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
-    "@testing-library/jest-dom": "^8.0.0",
-    "@testing-library/react": "^16.1.0",
-    "@testing-library/user-event": "^14.5.2",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
     "loglevel": "^1.9.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "typescript": "^7.0.2",
-    "uuid": "^14.0.3"
+    "react-dom": "^19.3.1"
   },
   "scripts": {
     "start": "vite",
@@ -33,7 +26,12 @@
     "e2e": "npm --prefix e2e run test-build"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
     "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "gh-pages": "^6.1.1",
     "http-server": "^14.1.1",
@@ -42,6 +40,7 @@
     "oxlint-tsgolint": "^7.0.2009",
     "stylelint": "^17.16.0",
     "stylelint-config-recommended": "^18.0.0",
+    "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },

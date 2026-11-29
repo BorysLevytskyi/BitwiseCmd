@@ -1,4 +1,5 @@
-import ipAddressParser, { ParsedIpObject, ParsingError } from './ip-parser';
+import type { ParsedIpObject} from './ip-parser';
+import ipAddressParser, { ParsingError } from './ip-parser';
 import { IpAddressWithSubnetMask, IpAddress, SubnetCommand, VpcCommand } from "./models";
 
 

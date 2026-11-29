@@ -1,7 +1,7 @@
 import log from 'loglevel';
 import hash from '../core/hash';
 import AppState from './AppState';
-import { Env } from './interfaces';
+import type { Env } from './interfaces';
 import appStateStore from './appStateStore';
 
 export type StartupAppData = {

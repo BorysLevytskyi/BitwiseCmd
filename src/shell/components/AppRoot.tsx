@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import InputBox from './InputBox';
 import DisplayResultView from './DisplayResultView';
-import AppState from '../AppState';
+import type AppState from '../AppState';
 import cmd from '../cmd';
 import DebugIndicators from './DebugIndicators';
 import hash from '../../core/hash';

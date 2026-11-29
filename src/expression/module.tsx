@@ -1,8 +1,8 @@
-import AppState from '../shell/AppState';
-import { CmdShell, CommandInput } from '../shell/cmd';
+import type AppState from '../shell/AppState';
+import type { CmdShell, CommandInput } from '../shell/cmd';
 import useAppState from '../shell/useAppState';
 import BitwiseResultView from './components/BitwiseResultView';
-import { Expression } from './expression-interfaces';
+import type { Expression } from './expression-interfaces';
 import {parser} from './expression';
 
 /** Re-renders an expression result when the display settings it depends on change. */

@@ -36,11 +36,12 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 
 ## 5. Dependencies and config
 
-- [ ] Move `@testing-library/*`, `@types/*`, `typescript` to `devDependencies`
+- [x] Move `@testing-library/*`, `@types/*`, `typescript` to `devDependencies`
 - [x] Remove unused `web-vitals` and `src/reportWebVitals.ts`
-- [ ] Replace `uuid` with `crypto.randomUUID()`
-- [ ] Bump tsconfig `target` to `es2022`+; consider `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `noUnusedLocals`/`noUnusedParameters`
-- [ ] Delete stray `TEMP_whats.tsx` from the repo root
+- [x] Replace `uuid` with `crypto.randomUUID()`
+- [x] Bump tsconfig `target` to `es2022`; enable `verbatimModuleSyntax`, `noUnusedLocals`, `noUnusedParameters`
+- [ ] Enable `noUncheckedIndexedAccess` (37 errors today; each index needs a real check, not a `!`)
+- [x] Delete stray `TEMP_whats.tsx` from the repo root
 
 ## 6. State persistence
 

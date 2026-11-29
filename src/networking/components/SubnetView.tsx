@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import './SubnetView.css';
 import { getNetworkAddress, getBroadCastAddress, createSubnetMaskIp } from '../subnet-utils';
 import IpAddressBinaryString from './IpAddressBinaryString';
-import { IpAddress, IpAddressWithSubnetMask, SubnetCommand } from '../models';
+import type { IpAddress} from '../models';
+import { IpAddressWithSubnetMask, SubnetCommand } from '../models';
 
 function SubnetView(props : {subnet : SubnetCommand}) {
 

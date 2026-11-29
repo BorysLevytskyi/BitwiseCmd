@@ -1,5 +1,6 @@
 import calc from "./calc";
-import { Integer, JsNumber, asInteger } from "./Integer";
+import type { Integer, JsNumber} from "./Integer";
+import { asInteger } from "./Integer";
 export type NumberBase = 'dec' | 'hex' | 'bin';
 
 const formatter = {
