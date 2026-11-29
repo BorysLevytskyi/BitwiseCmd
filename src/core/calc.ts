@@ -150,8 +150,8 @@ const calc = {
 
         const [num1, num2] = equalizeSize(op1, op2);
 
-        let bin1 = this.toBinaryString(num1).padStart(num1.maxBitSize, num1.value < 0  ? '1' : '0');
-        let bin2 = this.toBinaryString(num2).padStart(num2.maxBitSize, num2.value < 0  ? '1' : '0');
+        const bin1 = this.toBinaryString(num1).padStart(num1.maxBitSize, num1.value < 0  ? '1' : '0');
+        const bin2 = this.toBinaryString(num2).padStart(num2.maxBitSize, num2.value < 0  ? '1' : '0');
 
         let resultBin = operation(bin1, bin2);
 
@@ -189,7 +189,7 @@ const calc = {
             checkSameLength(bin1, bin2);
 
             const result = [];
-            for(var i=0; i<bin1.length; i++) {
+            for(let i=0; i<bin1.length; i++) {
                 
                 const b1 = bin1[i] === "1";
                 const b2 = bin2[i] === "1";
@@ -204,7 +204,7 @@ const calc = {
             checkSameLength(bin1, bin2);
 
             const result = [];
-            for(var i=0; i<bin1.length; i++) {
+            for(let i=0; i<bin1.length; i++) {
                 
                 const b1 = bin1[i] === "1";
                 const b2 = bin2[i] === "1";
@@ -219,7 +219,7 @@ const calc = {
             checkSameLength(bin1, bin2);
 
             const result = [];
-            for(var i=0; i<bin1.length; i++) {
+            for(let i=0; i<bin1.length; i++) {
                 
                 const b1 = bin1[i] === "1";
                 const b2 = bin2[i] === "1";
@@ -299,7 +299,7 @@ const calc = {
             return bin.substring(0, bitIndex) + flip(bin[bitIndex]) + bin.substring(bitIndex+1)
         },
         applyTwosComplement: (bin:string):string => {
-            var lastIndex = bin.lastIndexOf('1');
+            const lastIndex = bin.lastIndexOf('1');
         
             // If there exists no '1' concat 1 at the
             // starting of string
@@ -308,8 +308,8 @@ const calc = {
         
             // Continue traversal backward after the position of
             // first '1'
-            var flipped =[];
-            for (var i = lastIndex - 1; i >= 0; i--) {
+            const flipped =[];
+            for (let i = lastIndex - 1; i >= 0; i--) {
                 // Just flip the values
                 flipped.unshift(bin.charAt(i) === "1" ? "0" : "1");
             }

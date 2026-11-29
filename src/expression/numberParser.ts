@@ -49,7 +49,7 @@ class NumberParser {
 function parseInteger(input : string, numberPart: string, suffix: string)  : Integer {
     
     const isNegative = input.startsWith('-');
-    let num = BigInt(numberPart);
+    const num = BigInt(numberPart);
     const signed = !suffix.startsWith('u');
 
     const bitSize = getSizeBySuffix(suffix, num, signed);

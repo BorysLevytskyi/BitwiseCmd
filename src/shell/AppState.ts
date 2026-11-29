@@ -84,7 +84,7 @@ export default class AppState {
     }
 
     toggleEmphasizeBytes(value?: boolean) {
-        this.emphasizeBytes = value !== null && value !== undefined ? value : !this.emphasizeBytes;
+        this.emphasizeBytes = value ?? !this.emphasizeBytes;
         this.triggerChanged('emphasizeBytes');
     }
 
@@ -118,7 +118,7 @@ export default class AppState {
     }
 
     toggleAnnotateTypes(value?: boolean) {
-        this.annotateTypes = value !== null && value !== undefined ? value : !this.annotateTypes;
+        this.annotateTypes = value ?? !this.annotateTypes;
         this.triggerChanged('annotateTypes');
     }
 
@@ -128,7 +128,7 @@ export default class AppState {
     }
 
     toggleCenteredLayout(value?: boolean) {
-        this.centeredLayout = value !== null && value !== undefined ? value : !this.centeredLayout;
+        this.centeredLayout = value ?? !this.centeredLayout;
         this.triggerChanged('centeredLayout');
     }
 

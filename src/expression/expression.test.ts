@@ -5,7 +5,7 @@ import { INT32_MAX_VALUE } from "../core/const";
 describe("expression parser", () => {
 
     it("parses list of number expression", () => {
-        var result = parser.parse("1 2 3");
+        const result = parser.parse("1 2 3");
         expect(result).toBeInstanceOf(ListOfNumbers);
     });
 
@@ -85,16 +85,16 @@ describe("expression parser", () => {
         expect((first as Operand).value.toString()).toBe("1");
 
         expect(second).toBeInstanceOf(Operator);
-        var secondOp = second as Operator;
+        const secondOp = second as Operator;
         expect(secondOp.operator).toBe("^");
 
         expect(secondOp.operand).toBeInstanceOf(Operand);
-        var childOp = secondOp.operand as Operand;
+        const childOp = secondOp.operand as Operand;
         expect(childOp.value.toString()).toBe('2');
     });
 
     it("bug", () => {       
-        var result = parser.parse("1|~2") as BitwiseOperation;
+        const result = parser.parse("1|~2") as BitwiseOperation;
         expect(result.children.length).toBe(2);
     });
 
@@ -180,7 +180,7 @@ describe("comparison with nodejs engine", () => {
         
         const signs = ["|", "&", "^", "<<", ">>", ">>>", "*", "/", "-"]
 
-        for(var i =0; i<1000; i++){
+        for(let i =0; i<1000; i++){
 
             const sign = signs[random(0, signs.length-1)];
             const isShift = sign.length > 1;
@@ -222,7 +222,7 @@ describe("comparison with nodejs engine", () => {
 
     it('random: 64 and 32-bit', () => {
 
-        for(var i =0; i<1000; i++){
+        for(let i =0; i<1000; i++){
            
             const num = random(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
             const actualInput = "~" + num.toString();
@@ -259,7 +259,7 @@ describe("comparison with nodejs engine", () => {
         
         const signs = ["|", "&", "^"]
 
-        for(var i =0; i<1000; i++){
+        for(let i =0; i<1000; i++){
             const sign = signs[random(0, signs.length-1)];
             const isShift = sign.length > 1;
             const op1 = random(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
@@ -280,10 +280,10 @@ describe("comparison with nodejs engine", () => {
         
         try
         {
-            var expr = parser.parse(actualInput) as BitwiseOperation;
+            const expr = parser.parse(actualInput) as BitwiseOperation;
 
-            var op1 = expr.children[0] as Operand;
-            var op2 = expr.children[1] as Operator;
+            const op1 = expr.children[0] as Operand;
+            const op2 = expr.children[1] as Operator;
 
             actual = op2.evaluate(op1).value.toString();
             const equals = actual === expected;

@@ -38,12 +38,12 @@ export default class InputBox extends React.Component<IInputBoxProps> {
     }
 
     onKeyUp(e: any) {
-        var input = e.target;
+        const input = e.target;
         if (e.keyCode !== 13 || input.value.trim().length === 0) {
             return;
         }
         
-        var commandInput = input.value;
+        const commandInput = input.value;
         this.history.unshift(commandInput);
         this.historyIndex = -1;
 
@@ -54,7 +54,7 @@ export default class InputBox extends React.Component<IInputBoxProps> {
     onKeyDown(args: any) {
 
         if(args.keyCode === 38) {
-            var newIndex = this.historyIndex+1;
+            const newIndex = this.historyIndex+1;
 
             if (this.history.length > newIndex) { // up
                 args.target.value = this.history[newIndex];

@@ -35,7 +35,7 @@ export default class BitwiseResultViewModel {
     }
 
     static buildListOfNumbers(expr : ListOfNumbers, config : Config) {
-        var model = new BitwiseResultViewModel(config);
+        const model = new BitwiseResultViewModel(config);
         expr.children.forEach(op => model.addScalarRow(op));
         model.maxNumberOfBits = BitwiseResultViewModel.applyEmphasizeBytes(model.maxNumberOfBits, model.emphasizeBytes);
         return model;
@@ -155,7 +155,7 @@ export default class BitwiseResultViewModel {
                  return 8;
              }
 
-             var n = bits - (bits % 8);
+             const n = bits - (bits % 8);
              return n + 8;
         }
 

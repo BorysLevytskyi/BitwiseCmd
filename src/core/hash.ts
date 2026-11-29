@@ -7,8 +7,8 @@ const hashUtils = {
     },
     getArgs: function (hashValue:string) : string[] {
 
-        var decodedHash = this.decodeHash(hashValue);
-        var args : string[] = [];
+        const decodedHash = this.decodeHash(hashValue);
+        const args : string[] = [];
 
         splitHashList(decodedHash).forEach(function(value) {
             args.push(value);

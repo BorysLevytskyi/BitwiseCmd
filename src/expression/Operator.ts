@@ -26,7 +26,7 @@ export default class Operator implements ExpressionElement {
         if( this.operator !== "~" && (operand === undefined || operand === null))
             throw new Error("operand is required");
 
-        var evaluatedOperand = this.operand.evaluate();
+        const evaluatedOperand = this.operand.evaluate();
 
         return this.operator === "~"
             ? applyNotOperator(this.operand.getUnderlyingOperand())

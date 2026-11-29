@@ -23,8 +23,8 @@ class ExpressionParser {
     };
 
     canParse (input: string) : boolean {
-        var trimmed = input.replace(/^\s+|\s+$/, '');
-        var i = this.factories.length-1;
+        const trimmed = input.replace(/^\s+|\s+$/, '');
+        let i = this.factories.length-1;
         for(;i>=0;i--) {
             if(this.factories[i].canCreate(trimmed)){
                 return true;
@@ -34,19 +34,9 @@ class ExpressionParser {
     };
 
     parse (input: string) : Expression | null {
-        var trimmed = input.replace(/^\s+|\s+$/, '');
-        var i = 0, l = this.factories.length, factory;
-
-        for(;i<l;i++) {
-
-            factory = this.factories[i];
-
-            if(factory.canCreate(trimmed)){
-                return factory.create(trimmed);
-            }
-        }
-
-        return null;
+        const trimmed = input.replace(/^\s+|\s+$/, '');
+        const factory = this.factories.find(f => f.canCreate(trimmed));
+        return factory ? factory.create(trimmed) : null;
     };
 
     addFactory (factory: IExpressionParserFactory) {
@@ -91,7 +81,7 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
     };
 
     create (input: string) : Expression {
-        var m : RegExpExecArray | null;
+        let m : RegExpExecArray | null;
         const operands : ExpressionElement[] = [];
         const normalizedString = this.normalizeString(input);
 
@@ -106,10 +96,10 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
 
     parseMatch (m:RegExpExecArray): ExpressionElement {
 
-        var operator = m[1],
+        const operator = m[1],
             num = m[2];
 
-        var parsed = null;
+        let parsed = null;
 
         if(num.indexOf('~') === 0) {
             parsed = new Operator(parseScalarValue(num.substring(1)), '~');
@@ -132,12 +122,12 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
 
 function parseScalarValue(input : string) : Operand {
     const n = numberParser.parse(input);
-    var sv = new Operand(n.value, n.base);
+    const sv = new Operand(n.value, n.base);
     if(sv.value.maxBitSize !== n.value.maxBitSize) throw new Error("Gotcha!");
     return sv;
 }
 
-var parser = new ExpressionParser();
+const parser = new ExpressionParser();
 parser.addFactory(new ListOfNumbersExpressionFactory());
 parser.addFactory(new BitwiseOperationExpressionFactory());
 

@@ -9,17 +9,19 @@ const formatter = {
         base = typeof base === "string" ? getBase(base) : base;
 
         switch(base) {
-            case 16:
-                var hexVal = num.abs().value.toString(16);
+            case 16: {
+                const hexVal = num.abs().value.toString(16);
                 return num.value >= 0 ? '0x' + hexVal : '-0x' + hexVal;
-            case 2:    
+            }
+            case 2: {
                 const bin = calc.toBinaryString(num);
-                
+
                 if(padLength === null || padLength === undefined)
                     return bin;
-                
+
                 const padChar = num.value >= 0 ? '0' : '1';
                 return bin.padStart(padLength, padChar);
+            }
             case 10:
                 return num.value.toString(10);
             default:
@@ -52,10 +54,10 @@ const formatter = {
     
     splitByMasks(ipAddrBin: string, mask1: number, mask2: number) : {vpc: string, subnet: string, hosts:string} {
 
-        var res = [];
-        var tmp : string[] = [];
-        var mask = 0;
-        var b = mask1;
+        const res = [];
+        let tmp : string[] = [];
+        let mask = 0;
+        let b = mask1;
 
         ipAddrBin.split('').forEach(ch => {
             
