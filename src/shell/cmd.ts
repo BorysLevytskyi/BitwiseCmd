@@ -1,4 +1,3 @@
-import is from '../core/is';
 import log from 'loglevel';
 
 export type CommandInput = {
@@ -59,37 +58,20 @@ export class CmdShell {
         this.errorHandler = h;
     }
    
-    command (cmd : string | object, handler? : any) {
-        const h = this.createHandler(cmd, handler);
-        if(h === null){
-            console.warn('unexpected set of arguments: ', JSON.stringify(arguments));
+    /** Registers a handler for an exact command name, or a custom handler. */
+    command (name: string, handle: HandleFunction): void;
+    command (handler: ICommandHandler): void;
+    command (cmd: string | ICommandHandler, handle?: HandleFunction): void {
+        if (typeof cmd !== 'string') {
+            this.handlers.push(cmd);
             return;
         }
 
-        if(!is.aFunction(h.canHandle)) {
-            console.warn('handler is missing "canHandle" function. registration denied.');
-            return;
-        }
+        if (!handle)
+            throw new Error(`Command '${cmd}' needs a handle function`);
 
-        if(!is.aFunction(h.handle)) {
-            console.warn('handler is missing "handle" function. registration denied.');
-            return;
-        }
-
-        this.handlers.push(h);
+        this.handlers.push({ canHandle: input => input === cmd, handle });
     };
-
-    createHandler (cmd : string | object, handler : HandleFunction) : ICommandHandler | null {
-        if(is.plainObject(cmd)) {
-            return cmd as ICommandHandler;
-        }
-
-        if(is.string(cmd)) {
-            return { canHandle: function (input) { return input === cmd; }, handle: handler };
-        }
-
-        return null;
-    }
 
     findHandler (input: string) : ICommandHandler | null {
         return this.handlers.find(h => h.canHandle(input)) ?? null;

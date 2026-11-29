@@ -54,16 +54,16 @@ export default class AppState {
         this.env = env;
 
         this.uiTheme = normalizeTheme(persistData.uiTheme);
-        this.emphasizeBytes = !!persistData.emphasizeBytes;
+        this.emphasizeBytes = persistData.emphasizeBytes;
         this.persistedVersion = persistData.version || 0.1;
         this.wasOldVersion = persistData.version !== null && persistData.version !== undefined && this.version > this.persistedVersion;
         this.debugMode = persistData.debugMode === true;
         this.pageVisitsCount = persistData.pageVisitsCount || 0;
         this.donationClicked = persistData.donationClicked;
-        this.annotateTypes = !!persistData.annotateTypes;
-        this.dimExtraBits = !!persistData.dimExtraBits;
-        this.cookieDisclaimerHidden = !!persistData.cookieDisclaimerHidden
-        this.centeredLayout = (persistData.centeredLayout === undefined) ? true : !!persistData.centeredLayout;
+        this.annotateTypes = persistData.annotateTypes;
+        this.dimExtraBits = persistData.dimExtraBits;
+        this.cookieDisclaimerHidden = persistData.cookieDisclaimerHidden;
+        this.centeredLayout = persistData.centeredLayout ?? true;
     }
 
     addCommandResult(input: string, view: ViewFactory) {
@@ -151,7 +151,7 @@ export default class AppState {
     }
 
     onDonationClicked(): boolean {
-        if (this.donationClicked === true) return false;
+        if (this.donationClicked) return false;
 
         this.donationClicked = true;
         this.triggerChanged('donationClicked');

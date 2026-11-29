@@ -19,15 +19,16 @@ const appStateStore = {
     getPersistedData() : PersistedAppData {
         const json = window.localStorage.getItem(storeKey);
         if(!json) {
-            return DEFAULT_DATA;
+            return { ...DEFAULT_DATA };
         }
 
         try {
-            return JSON.parse(json) as PersistedAppData;
+            // Data saved by older versions can miss newer fields.
+            return { ...DEFAULT_DATA, ...(JSON.parse(json) as Partial<PersistedAppData>) };
         }
         catch(ex) {
             console.error('Failed to parse AppState json. Json Value: \n' + json, ex);
-            return DEFAULT_DATA;
+            return { ...DEFAULT_DATA };
         }
     },
 

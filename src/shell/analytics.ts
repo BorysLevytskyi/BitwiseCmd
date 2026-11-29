@@ -8,14 +8,21 @@ export type AnalyticsEvent = {
 
 export type AnalyticsHandler = (evt: AnalyticsEvent) => boolean;
 
+declare global {
+    interface Window {
+        /** Set by public/analytics.js when analytics is enabled. */
+        bitwiseCmdAnalyticsHandler?: AnalyticsHandler;
+    }
+}
+
 function sendAnalyticsEvent(evt : AnalyticsEvent) {
-    const handler = (window as any).bitwiseCmdAnalyticsHandler;
-    if(handler === null || handler === undefined) {
+    const handler = window.bitwiseCmdAnalyticsHandler;
+    if(!handler) {
         log.debug('ERROR!!!: Analytics event was not sent. Handler not found');
         return;
     }
 
-    const delivered = (handler as AnalyticsHandler)(evt);
+    const delivered = handler(evt);
     log.debug('Analytics event sent. Delivery response: ' + delivered, evt)
 }
 

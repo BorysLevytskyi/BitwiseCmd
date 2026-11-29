@@ -1,5 +1,5 @@
 import { asIntN } from '../core/utils';
-import {numberParser, ParsedNumber} from './numberParser';
+import {numberParser} from './numberParser';
 import { UINT16_MAX_VALUE, UINT32_MAX_VALUE, UINT64_MAX_VALUE, UINT8_MAX_VALUE } from '../core/const';
 
 describe("parser", () => {
@@ -8,7 +8,7 @@ describe("parser", () => {
         const result = numberParser.parse('10');
         expect(result).not.toBeNull();
 
-        const number = result as ParsedNumber;
+        const number = result;
         expect(number.value.maxBitSize).toBe(32);
         expect(asIntN(number.value.num())).toBe(10);
         expect(number.base).toBe('dec');
@@ -74,7 +74,7 @@ describe("parser", () => {
         const result = numberParser.parse('0xab');
         expect(result).not.toBeNull();
 
-        const number = result as ParsedNumber;
+        const number = result;
         expect(number.value.maxBitSize).toBe(32);
         expect(number.value.num()).toBe(171);
         expect(number.base).toBe('hex');
@@ -85,7 +85,7 @@ describe("parser", () => {
         const result = numberParser.parse('0b0110');
         expect(result).not.toBeNull();
 
-        const number = result as ParsedNumber;
+        const number = result;
         expect(number.value.num()).toBe(6);
         expect(number.base).toBe('bin');
         expect(number.input).toBe('0b0110');

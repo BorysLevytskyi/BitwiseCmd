@@ -57,8 +57,8 @@ function parseInteger(input : string, numberPart: string, suffix: string)  : Int
 
     if(!signed && isNegative)
     {
-        const signed = new Integer(newValue, bitSize, true);
-        const bin = "0b" + signed.toString(2);
+        const asSigned = new Integer(newValue, bitSize, true);
+        const bin = "0b" + asSigned.toString(2);
         return  Integer.unsigned(BigInt(bin), bitSize);
     }
 

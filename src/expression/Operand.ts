@@ -22,7 +22,7 @@ export default class Operand implements ExpressionElement {
         Operand.validateSupported(value);
 
         this.id = globalId++;
-        this.value = value as Integer;
+        this.value = value;
         this.base = base || "dec";
         this.isOperator = false; 
         this.label = '';       

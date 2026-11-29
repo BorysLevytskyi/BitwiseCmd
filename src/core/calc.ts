@@ -48,7 +48,7 @@ const calc = {
         const bitSize = num.maxBitSize;
         const bin = num.abs().value.toString(2);
         
-        if(bin.length > bitSize!)
+        if(bin.length > bitSize)
             throw new Error(`Binary represenation '${bin}' is bigger than the given bit size ${bitSize}`)
 
         const r = num.value < 0
@@ -178,13 +178,13 @@ const calc = {
             const pad = '0'.repeat(bytes);
             return pad + bin.substring(0, bin.length - bytes);
         },
-        not (bin: string) : string {
+        not (this: void, bin: string) : string {
 
             return bin
                 .split('').map(c => flip(c))
                 .join("");
         },
-        or (bin1: string, bin2 : string) : string  {
+        or (this: void, bin1: string, bin2 : string) : string  {
 
             checkSameLength(bin1, bin2);
 
@@ -199,7 +199,7 @@ const calc = {
 
             return result.join('');
         },
-        and (bin1: string, bin2 : string) : string  {
+        and (this: void, bin1: string, bin2 : string) : string  {
 
             checkSameLength(bin1, bin2);
 
@@ -214,7 +214,7 @@ const calc = {
 
             return result.join('');
         },
-        xor (bin1: string, bin2:string) : string {
+        xor (this: void, bin1: string, bin2:string) : string {
 
             checkSameLength(bin1, bin2);
 
@@ -229,7 +229,7 @@ const calc = {
 
             return result.join('');
         },
-        add (bin1: string, bin2:string) : string {
+        add (this: void, bin1: string, bin2:string) : string {
             checkSameLength(bin1, bin2);
             const len = bin1.length;
             let carry = 0;
@@ -246,7 +246,7 @@ const calc = {
             // Overflow carry is discarded to keep fixed width
             return out.join('');
         },
-        mul (bin1: string, bin2: string) : string {
+        mul (this: void, bin1: string, bin2: string) : string {
             checkSameLength(bin1, bin2);
             const len = bin1.length;
 
@@ -266,13 +266,13 @@ const calc = {
             const wrapped = ((product % modulo) + modulo) % modulo;
             return wrapped.toString(2).padStart(len, '0');
         },
-        sub (bin1: string, bin2: string) : string {
+        sub (this: void, bin1: string, bin2: string) : string {
             checkSameLength(bin1, bin2);
             // Two's complement subtraction: a - b == a + (-b)
             const negB = calc.engine.applyTwosComplement(bin2);
             return calc.engine.add(bin1, negB);
         },
-        div (bin1: string, bin2: string) : string {
+        div (this: void, bin1: string, bin2: string) : string {
             checkSameLength(bin1, bin2);
             const len = bin1.length;
 
