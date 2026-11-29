@@ -1,7 +1,6 @@
 import React from 'react';
 import formatter from '../../core/formatter'
 import BinaryStringView from '../../core/components/BinaryString';
-import './IpAddressView.css';
 import { IpAddress, OctetNumber } from '../models';
 
 type IpAddressViewProps = {

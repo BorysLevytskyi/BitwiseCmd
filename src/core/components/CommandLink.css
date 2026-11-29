@@ -9,10 +9,9 @@
     padding: 0;
     font: inherit;
     text-decoration: underline;
-}
 
-.command-link:focus {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+    &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
 }
-

@@ -1,13 +1,15 @@
 .cookie-disclaimer {
     position: fixed;
     bottom: 0;
-    padding: 10px;
+    padding: 10px 10px 0;
     margin: 5px;
-    padding-bottom: 0;
-    background:green;
-    color: white;
+    background: var(--cookie-disclaimer-bg, green);
+    color: var(--cookie-disclaimer-color, white);
     border-radius: 5px;
+
+    /* Theme rules read these tokens, so the banner keeps its own colors in every theme */
+    --button-border-color: var(--cookie-disclaimer-color, white);
+    --anchor-color: var(--cookie-disclaimer-color, white);
+
+    & p { margin-block: 0 10px; }
 }
-.cookie-disclaimer .button { border-color: white !important}
-.cookie-disclaimer .button { color: white; }
-.cookie-disclaimer p { margin-top: 0; margin-bottom: 10px;}

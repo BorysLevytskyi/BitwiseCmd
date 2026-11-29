@@ -6,7 +6,6 @@
     --font-family: Verdana, sans-serif;
     --header-cmd-color: #5f9ea0;
     --anchor-color: #5f9ea0;
-    --button-color: #5f9ea0;
     --indicator-color: #9aa0a3;
     --on-color: #ececec;
     --prefix-color: #5f9ea0;
@@ -36,7 +35,6 @@
     --soft-color: #9aa0a3;
     --zero-color: #b4c6c9;
     --placeholder-color: #9aa0a3;
-    --settings-button-color: #b4c6c9;
     --settings-accent-color: #5f9ea0;
     --lights-on-header-color: #b4c6c9;
 }
