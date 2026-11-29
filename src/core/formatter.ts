@@ -79,7 +79,8 @@ const formatter = {
 
         if(tmp.length > 0) res.push(tmp.join(''));
 
-        return { vpc: res[0], subnet: res[1], hosts: res[2]};
+        const [vpc = '', subnet = '', hosts = ''] = res;
+        return { vpc, subnet, hosts };
     },
     getAlternativeBase: (base: NumberBase) : NumberBase => {
         switch(base) {

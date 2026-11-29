@@ -40,7 +40,7 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 - [x] Remove unused `web-vitals` and `src/reportWebVitals.ts`
 - [x] Replace `uuid` with `crypto.randomUUID()`
 - [x] Bump tsconfig `target` to `es2022`; enable `verbatimModuleSyntax`, `noUnusedLocals`, `noUnusedParameters`
-- [ ] Enable `noUncheckedIndexedAccess` (37 errors today; each index needs a real check, not a `!`)
+- [x] Enable `noUncheckedIndexedAccess` (37 errors today; each index needs a real check, not a `!`)
 - [x] Delete stray `TEMP_whats.tsx` from the repo root
 
 ## 6. State persistence

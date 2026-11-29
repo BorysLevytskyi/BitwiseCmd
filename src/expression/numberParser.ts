@@ -33,10 +33,12 @@ class NumberParser {
         
         const m = regex.exec(input);
 
-        if(m === null || m.length === 0)
+        const [whole, numberPart, suffix = ''] = m ?? [];
+
+        if(whole === undefined || numberPart === undefined)
             throw new Error(input + " is not a number");
 
-        const value = parseInteger(m[0], m[1], m[2] || '');
+        const value = parseInteger(whole, numberPart, suffix);
         
         return {
             value: value,

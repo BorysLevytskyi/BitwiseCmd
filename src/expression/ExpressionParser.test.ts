@@ -75,9 +75,7 @@ function tokenizeString(input: string) : string[] {
 function parse(tokens: Token[]) : TreeNode[] {
     const nodes : TreeNode[]  = [];
 
-    for(let i = 0; i<tokens.length; i++) {
-
-        const c = tokens[i];
+    for(const c of tokens) {
 
         if(c.type.startsWith("scalar")) {
             nodes.push({ image: c.value, type: "scalar", children:[] });
@@ -89,10 +87,9 @@ function parse(tokens: Token[]) : TreeNode[] {
 }
 
 function findFirst<T>(arr: T[], predicate: (item: T) => boolean): T {
-    for (let i = 0; i < arr.length; i++) {
-        if (predicate(arr[i]))
-            return arr[i];
-    }
+    const found = arr.find(predicate);
+    if (found !== undefined)
+        return found;
 
     throw new Error("Array doesn't have item that satisfies given predicate");
 }

@@ -172,7 +172,8 @@ const calc = {
             return bin.substring(bytes) + "0".repeat(bytes);
         },
         rshift (bin: string, bytes: number):string {
-            const pad = bin[0].repeat(bytes);
+            // Arithmetic shift: fill with the sign bit.
+            const pad = bin.charAt(0).repeat(bytes);
             return pad + bin.substring(0, bin.length - bytes);
         },
         urshift (bin: string, bytes: number):string {
@@ -297,7 +298,11 @@ const calc = {
             return wrapped.toString(2).padStart(len, '0');
         },
         flipBit(bin: string, bitIndex : number) : string {
-            return bin.substring(0, bitIndex) + flip(bin[bitIndex]) + bin.substring(bitIndex+1)
+            const bit = bin[bitIndex];
+            if (bit === undefined)
+                throw new Error(`Bit index ${bitIndex} is out of range for a ${bin.length}-bit number`);
+
+            return bin.substring(0, bitIndex) + flip(bit) + bin.substring(bitIndex+1)
         },
         applyTwosComplement: (bin:string):string => {
             const lastIndex = bin.lastIndexOf('1');
