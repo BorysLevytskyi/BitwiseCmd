@@ -19,7 +19,7 @@ const view = () => <span />;
 
 describe('AppState', () => {
     it('subscribe() notifies listeners until they unsubscribe', () => {
-        const state = new AppState(persisted, 'test');
+        const state = new AppState(persisted, 'stage');
         const listener = vi.fn<() => void>();
 
         const unsubscribe = state.subscribe(listener);
@@ -31,7 +31,7 @@ describe('AppState', () => {
     });
 
     it('getSnapshot() changes on every change', () => {
-        const state = new AppState(persisted, 'test');
+        const state = new AppState(persisted, 'stage');
         const before = state.getSnapshot();
 
         state.toggleEmphasizeBytes();
@@ -40,7 +40,7 @@ describe('AppState', () => {
     });
 
     it('replaces commandResults instead of mutating it', () => {
-        const state = new AppState(persisted, 'test');
+        const state = new AppState(persisted, 'stage');
         const empty = state.commandResults;
 
         state.addCommandResult('1', view);
@@ -66,7 +66,7 @@ describe('useAppState', () => {
     }
 
     it('re-renders when the selected value changes', () => {
-        const state = new AppState(persisted, 'test');
+        const state = new AppState(persisted, 'stage');
         render(<><Theme appState={state} /><Results appState={state} /></>);
 
         act(() => state.setUiTheme('light'));
@@ -77,11 +77,25 @@ describe('useAppState', () => {
     });
 
     it('stops listening after unmount', () => {
-        const state = new AppState(persisted, 'test');
+        const state = new AppState(persisted, 'stage');
         const { unmount } = render(<Theme appState={state} />);
 
         unmount();
 
         expect(state.changeHandlers).toHaveLength(0);
+    });
+
+    it('maps the legacy iron theme to graphite and unknown themes to dark', () => {
+        expect(new AppState({ ...persisted, uiTheme: 'iron' }, 'stage').uiTheme).toBe('graphite');
+        expect(new AppState({ ...persisted, uiTheme: 'no-such-theme' }, 'stage').uiTheme).toBe('dark');
+        expect(new AppState({ ...persisted, uiTheme: 'midnight' }, 'stage').uiTheme).toBe('midnight');
+    });
+
+    it('gives every command result a unique key', () => {
+        const state = new AppState(persisted, 'stage');
+        for (let i = 0; i < 100; i++)
+            state.addCommandResult(String(i), view);
+
+        expect(new Set(state.commandResults.map(r => r.key)).size).toBe(100);
     });
 });

@@ -46,10 +46,10 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 ## 6. State persistence
 
 - [x] Merge persisted data with defaults (`{ ...DEFAULT_DATA, ...parsed }`) instead of a bare `JSON.parse(...) as PersistedAppData`; simplify the defaulting in the `AppState` constructor
-- [ ] Type `uiTheme` as a union of theme names and `env` as `Env`
-- [ ] Replace random `generateKey()` with an incrementing counter
+- [x] Type `uiTheme` as a union of theme names and `env` as `Env`
+- [x] Replace random `generateKey()` with an incrementing counter
 
 ## 7. Smaller items
 
 - [ ] Typed command registry in `module.tsx` files (`{ match, render }`) for easier testing
-- [ ] `WhatsNewResultView`: fix invalid nested `<p>` and render the changelog from a data array
+- [x] `WhatsNewResultView`: fix invalid nested `<p>` and render the changelog from a data array
