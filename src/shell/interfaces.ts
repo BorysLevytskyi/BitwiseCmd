@@ -1,5 +1,5 @@
-import AppState from "./AppState";
-import { CmdShell } from "./cmd";
+import type AppState from "./AppState";
+import type { CmdShell } from "./cmd";
 
 export type Env = 'prod' | 'stage';
 

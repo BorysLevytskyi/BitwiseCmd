@@ -1,5 +1,6 @@
-import { Operand, ListOfNumbers, BitwiseOperation, Operator } from '../expression';
-import { ExpressionElement, Expression } from '../expression-interfaces';
+import type { Operator } from '../expression';
+import { Operand, ListOfNumbers, BitwiseOperation } from '../expression';
+import type { ExpressionElement, Expression } from '../expression-interfaces';
 import calc from '../../core/calc';
 import formatter from '../../core/formatter';
 

@@ -1,4 +1,5 @@
-import { Integer, JsNumber, isInteger } from "./Integer";
+import type { Integer, JsNumber} from "./Integer";
+import { isInteger } from "./Integer";
 
 function chunkifyString(input: string, chunkSize: number) : string[] {
     
@@ -17,8 +18,9 @@ function asIntN(num: JsNumber | Integer) : number {
     return typeof num === "bigint" ? parseInt(num.toString()): num;
 }
 
+/** Random integer between `from` and `to`, inclusive. */
 function random(from: number, to: number) {
-    return Math.floor(Math.random() * (to+1));
+    return from + Math.floor(Math.random() * (to - from + 1));
 }
 
 function randomBool() {

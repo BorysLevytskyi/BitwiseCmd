@@ -2,7 +2,7 @@ import Operand from './Operand';
 import Operator from './Operator'
 import ListOfNumbers from './ListOfNumbers';
 import BitwiseOperation from './BitwiseOperation';
-import { Expression, ExpressionElement } from './expression-interfaces';
+import type { Expression, ExpressionElement } from './expression-interfaces';
 import { numberParser } from './numberParser';
 
 export { default as Operand } from './Operand';

@@ -1,4 +1,4 @@
-import { Expression, ExpressionElement } from "./expression-interfaces";
+import type { Expression, ExpressionElement } from "./expression-interfaces";
 
 export default class BitwiseOperation implements Expression {
     

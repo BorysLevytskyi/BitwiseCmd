@@ -1,7 +1,7 @@
 import { faTrashAlt, faLink, faCheck } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useState } from 'react';
-import AppState from '../AppState';
+import type AppState from '../AppState';
 import loglevel from 'loglevel';
 
 

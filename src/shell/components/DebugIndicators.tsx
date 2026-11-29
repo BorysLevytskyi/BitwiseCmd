@@ -1,4 +1,4 @@
-import AppState from "../AppState";
+import type AppState from "../AppState";
 import useAppState from "../useAppState";
 import './DebugIndicators.css';
 

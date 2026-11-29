@@ -1,5 +1,6 @@
 import { createSubnetMaskByte, flipBitsToOne, flipBitsToZero } from '../core/byte';
-import { IpAddress, IpAddressWithSubnetMask, NetworkClass } from "./models";
+import type { IpAddressWithSubnetMask, NetworkClass } from "./models";
+import { IpAddress } from "./models";
 
 function createSubnetMaskIp(ipm: IpAddressWithSubnetMask) : IpAddress {
 

@@ -1,7 +1,7 @@
 import { useReducer } from 'react';
 import formatter from '../../core/formatter'
 import BinaryStringView from '../../core/components/BinaryString';
-import { IpAddress, OctetNumber } from '../models';
+import type { IpAddress, OctetNumber } from '../models';
 
 type IpAddressViewProps = {
     ipAddresses: IpAddress[]

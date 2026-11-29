@@ -1,6 +1,6 @@
 import { useState } from "react";
 import "./CookieDisclaimerFooter.css";
-import AppState from "../AppState";
+import type AppState from "../AppState";
 import React from "react";
 import useAppState from "../useAppState";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";

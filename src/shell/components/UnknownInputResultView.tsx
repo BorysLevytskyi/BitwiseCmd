@@ -1,4 +1,3 @@
-import React from 'react';
 
 function UnknownInputResultView(props : {input:string}) {
     

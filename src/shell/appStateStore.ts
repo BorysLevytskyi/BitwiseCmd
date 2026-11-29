@@ -1,4 +1,6 @@
-import AppState, { APP_VERSION, PersistedAppData } from "./AppState";
+import type { PersistedAppData } from "./AppState";
+import type AppState from "./AppState";
+import { APP_VERSION } from "./AppState";
 
 const storeKey = 'AppState';
 

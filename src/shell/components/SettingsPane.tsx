@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import './SettingsPane.css';
 import { faToggleOff, faToggleOn } from '@fortawesome/free-solid-svg-icons';
-import AppState from '../AppState';
+import type AppState from '../AppState';
 import useAppState from '../useAppState';
 
 type SettingsPaneProps = {

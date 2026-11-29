@@ -1,7 +1,8 @@
-import { ExpressionElement } from './expression-interfaces';
-import { NumberBase } from '../core/formatter';
+import type { ExpressionElement } from './expression-interfaces';
+import type { NumberBase } from '../core/formatter';
 import { INT64_MAX_VALUE, INT64_MIN_VALUE, UINT64_MAX_VALUE } from '../core/const';
-import { Integer, JsNumber, isInteger, asInteger } from '../core/Integer';
+import type { Integer, JsNumber} from '../core/Integer';
+import { isInteger, asInteger } from '../core/Integer';
 
 let globalId : number = 1;
 

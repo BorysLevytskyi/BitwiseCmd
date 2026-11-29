@@ -1,4 +1,5 @@
-import { Integer, JsNumber,  asInteger } from "./Integer";
+import type { JsNumber} from "./Integer";
+import { Integer,  asInteger } from "./Integer";
 import { asIntN } from "./utils";
 
 const calc = {

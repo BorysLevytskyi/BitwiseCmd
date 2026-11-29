@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import cmd, { CommandInput } from './shell/cmd';
+import type { CommandInput } from './shell/cmd';
+import cmd from './shell/cmd';
 import AppRoot from './shell/components/AppRoot';
 import log from 'loglevel';
 import './css/index.css';

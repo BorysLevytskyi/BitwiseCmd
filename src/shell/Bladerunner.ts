@@ -1,4 +1,5 @@
-import AppState, { Unsubscribe } from "./AppState";
+import type { Unsubscribe } from "./AppState";
+import type AppState from "./AppState";
 import log from 'loglevel';
 
 const LIGHTS_ON_KEY = 'lightsOn';

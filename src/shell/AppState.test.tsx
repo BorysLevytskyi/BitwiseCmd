@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
-import AppState, { PersistedAppData } from './AppState';
+import type { PersistedAppData } from './AppState';
+import AppState from './AppState';
 import useAppState from './useAppState';
 
 const persisted: PersistedAppData = {

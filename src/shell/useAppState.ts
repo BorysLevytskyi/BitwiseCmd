@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import AppState from './AppState';
+import type AppState from './AppState';
 
 /**
  * Reads a value from `AppState` and re-renders the component when that value changes.

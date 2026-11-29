@@ -214,6 +214,10 @@ describe("comparison with nodejs engine", () => {
                 const expr = parser.parse(input) as BitwiseOperation;
                 const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand).value.toString();
                 expect(res).toBe(expectedSigned.toString());
+            } else if (sign === ">>>") {
+                // JS converts the result of >>> to unsigned. BitwiseCmd keeps it a signed 32-bit
+                // integer with the same bits (like Java), which only differs for "negative >>> 0".
+                testBinary(`(${input}) | 0`, input);
             } else {
                 testBinary(input, input);
             }
@@ -226,7 +230,9 @@ describe("comparison with nodejs engine", () => {
            
             const num = random(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER);
             const actualInput = "~" + num.toString();
-            const expectedInput = num > INT32_MAX_VALUE ? `~BigInt("${num}")` : actualInput;
+            // Numbers outside the 32-bit range are 64-bit in BitwiseCmd, so compare with BigInt.
+            const isInt32 = num >= -INT32_MAX_VALUE - 1 && num <= INT32_MAX_VALUE;
+            const expectedInput = isInt32 ? actualInput : `~BigInt("${num}")`;
             const expected = eval(expectedInput).toString();
         
             let actual = "";

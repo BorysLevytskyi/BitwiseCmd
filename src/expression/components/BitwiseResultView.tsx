@@ -1,11 +1,13 @@
 import React, { useReducer, useState } from 'react';
 import formatter from '../../core/formatter';
-import BinaryStringView, { FlipBitEventArg as BitClickedEventArg } from '../../core/components/BinaryString';
+import type { FlipBitEventArg as BitClickedEventArg } from '../../core/components/BinaryString';
+import BinaryStringView from '../../core/components/BinaryString';
 import BitwiseResultViewModel from './BitwiseResultViewModel';
-import { Expression, ExpressionElement } from '../expression-interfaces';
-import { Operator, Operand, ListOfNumbers } from '../expression';
+import type { Expression, ExpressionElement } from '../expression-interfaces';
+import type { Operator, Operand} from '../expression';
+import { ListOfNumbers } from '../expression';
 import calc from '../../core/calc';
-import { Integer } from '../../core/Integer';
+import type { Integer } from '../../core/Integer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRotateLeft as iconUndo } from '@fortawesome/free-solid-svg-icons';
 import { faCircleQuestion as iconTip } from '@fortawesome/free-regular-svg-icons';
