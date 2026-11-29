@@ -14,83 +14,65 @@ export type BinaryStringViewProps = {
 export type FlipBitEventArg = {
     bitIndex: number;
     binaryStringLength: number;
-    $event: any;
-    newBinaryString: any;
+    $event: React.MouseEvent<HTMLSpanElement>;
+    newBinaryString: string;
     isExtraBit: boolean
 };
 
-export default class BinaryStringView extends React.Component<BinaryStringViewProps> {
-    render() {
-        return <span className={this.props.className}>{this.getChildren()}</span>
-    }
+export default function BinaryStringView(props: BinaryStringViewProps) {
+    const { binaryString, allowFlipBits = false, onBitClicked, emphasizeBytes, className,
+        disableHighlight = false, signBitIndex, valueBitSize } = props;
 
-    onBitClick(index: number, isExtra: boolean, e: any) {
-        if (!this.props.allowFlipBits || !this.props.onBitClicked) {
+    function onBitClick(index: number, isExtra: boolean, e: React.MouseEvent<HTMLSpanElement>) {
+        if (!allowFlipBits || !onBitClicked) {
             return;
         }
 
-        const arr = this.props.binaryString.split('');
+        const arr = binaryString.split('');
         arr[index] = arr[index] === '0' ? '1' : '0';
-        const newBinaryString = arr.join('');
 
-        this.props.onBitClicked({
-            bitIndex: index, 
-            binaryStringLength: this.props.binaryString.length,
-            newBinaryString: newBinaryString, 
+        onBitClicked({
+            bitIndex: index,
+            binaryStringLength: binaryString.length,
+            newBinaryString: arr.join(''),
             $event: e,
             isExtraBit: isExtra
         });
     }
 
-    getChildren() {
-        const bits = this.createBits(this.props.binaryString.split(''));
+    const css = allowFlipBits ? ' flipable' : '';
+    const bitChars = binaryString.split('');
+    const firstBitIndex = valueBitSize != null ? bitChars.length - valueBitSize : -1;
 
-        if (this.props.emphasizeBytes) {
-            return this.splitIntoBytes(bits);
+    const bits = bitChars.map((c, i) => {
+
+        let bitClass = c === '1' ? `one${css}` : `zero${css}`;
+        let tooltip = '';
+
+        const isExtra = i < firstBitIndex;
+        if (isExtra)
+            bitClass += ' extra-bit';
+
+        if (i === signBitIndex) {
+            bitClass += ' accent1';
+            tooltip = 'Signature bit. 0 means a positive number and 1 means a negative.'
         }
 
-        return bits;
+        if (disableHighlight)
+            bitClass = css;
+
+        return <span className={bitClass} title={tooltip} key={i} onClick={e => onBitClick(i, isExtra, e)}>{c}</span>
+    });
+
+    return <span className={className}>{emphasizeBytes ? splitIntoBytes(bits) : bits}</span>;
+}
+
+function splitIntoBytes(bits: React.JSX.Element[]) {
+    const bytes = [];
+
+    for (let i = 0; i < bits.length; i += 8) {
+        bytes.push(<span key={i / 8} className="byte">{bits.slice(i, i + 8)}</span>);
     }
 
-    createBits(bitChars: string[]): React.JSX.Element[] {
-        const allowFlipBits = this.props.allowFlipBits || false;
-        const css = allowFlipBits ? ' flipable' : ''
-
-        const disableHighlight = this.props.disableHighlight || false;
-        const firstBitIndex = this.props.valueBitSize != null
-            ?  bitChars.length - this.props.valueBitSize
-            : -1;
-
-        return bitChars.map((c, i) => {
-
-            let className = c === '1' ? `one${css}` : `zero${css}`;
-            let tooltip = '';
-
-            
-            const isExtra = i < firstBitIndex;
-            if (isExtra)
-                className += ' extra-bit';
-
-            if (i === this.props.signBitIndex) {
-                className += ' accent1';
-                tooltip = 'Signature bit. 0 means a positive number and 1 means a negative.'
-            }
-
-            if (disableHighlight)
-                className = css;
-
-            return <span className={className} title={tooltip} key={i} onClick={e => this.onBitClick(i, isExtra, e)}>{c}</span>
-        });
-    }
-
-    splitIntoBytes(bits: React.JSX.Element[]) {
-        const bytes = [];
-
-        let key = 0;
-        while (bits.length > 0) {
-            bytes.push(<span key={key++} className="byte">{bits.splice(0, 8)}</span>);
-        }
-
-        return bytes;
-    }
+    return bytes;
 }

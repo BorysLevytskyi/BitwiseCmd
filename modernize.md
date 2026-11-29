@@ -4,12 +4,13 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 
 ## 1. Convert class components to hooks
 
-- [ ] Expose `subscribe()` / `getSnapshot()` on `AppState` and read it via `useSyncExternalStore` (add a `useAppState(selector)` hook)
-- [ ] `AppRoot`: replace deprecated `componentWillMount`, fix the never-unsubscribed `appState.onChange()` listener, stop copying the whole mutable `AppState` into component state
-- [ ] `BitwiseResultView` / `ExpressionElementTableRow`: replace `forceUpdate()` (caused by in-place operand mutation) with `useReducer`/immutable updates; `maxSeenLengthNumberOfBits` → `useRef`
-- [ ] `BinaryString` to function component
-- [ ] `InputBox` to function component
-- [ ] `IpAddressView` to function component
+- [x] Expose `subscribe()` / `getSnapshot()` on `AppState` and read it via `useSyncExternalStore` (add a `useAppState(selector)` hook)
+- [x] `AppRoot`: replace deprecated `componentWillMount`, fix the never-unsubscribed `appState.onChange()` listener, stop copying the whole mutable `AppState` into component state
+- [x] `BitwiseResultView` / `ExpressionElementTableRow`: replace `forceUpdate()` (caused by in-place operand mutation) with a `useReducer` re-render; `maxSeenLengthNumberOfBits` → state
+- [ ] Make expression operands immutable so the `useReducer` re-render counters in `BitwiseResultView` / `IpAddressView` can go
+- [x] `BinaryString` to function component
+- [x] `InputBox` to function component
+- [x] `IpAddressView` to function component
 
 ## 2. Fix numeric sort bug in `BitwiseResultView`
 
@@ -27,7 +28,8 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 - [x] `x !== null && x !== undefined ? x : y` → `x ?? y` (`AppState`, `formatter`, ...)
 - [x] `Object.assign({}, X)` → `{ ...X }`
 - [x] `.substr()` → `.slice()` (`core/utils.tsx`)
-- [ ] Replace `any` with `unknown` or real types (`BinaryString` event, `onValueChanged: any`, `(err as any).message`)
+- [x] Replace `any` in components (`BinaryString` event, `onValueChanged: any`, `(err as any).message`)
+- [ ] Replace remaining `any` (`cmd.command` handler, `logLines`, `window` in `analytics.ts`)
 - [ ] Drop `core/is.ts` in favor of `typeof` / `Array.isArray` (or make them real `obj is T` type guards)
 - [x] Remove dead code: `enableNewUi = ... || true` in `AppRoot`, commented-out block in `cmd.ts`, web-vitals comments in `index.tsx`
 - [x] Fix typos (`DEFUALT_COMMAND_OPTIONS`)
