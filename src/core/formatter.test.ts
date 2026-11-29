@@ -19,9 +19,9 @@ describe("formatter", () => {
     });
 
     it('formats large binary number correctly', () => {
-        var decimal = BigInt("68719476735");
-        var binary = formatter.bin(decimal);
-        var hex = formatter.numberToString(decimal, 'hex');
+        const decimal = BigInt("68719476735");
+        const binary = formatter.bin(decimal);
+        const hex = formatter.numberToString(decimal, 'hex');
         expect(binary).toBe('111111111111111111111111111111111111');
         expect(hex).toBe('0xfffffffff');
     });

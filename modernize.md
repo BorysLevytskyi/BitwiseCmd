@@ -23,14 +23,14 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 
 ## 4. Syntax cleanups
 
-- [ ] `var` → `const`/`let` (`calc.ts`, `formatter.ts`, `hash.ts`, `BinaryString.tsx`, `appStateStore.ts`, ...)
-- [ ] `x !== null && x !== undefined ? x : y` → `x ?? y` (`AppState`, `formatter`, ...)
-- [ ] `Object.assign({}, X)` → `{ ...X }`
-- [ ] `.substr()` → `.slice()` (`core/utils.tsx`)
+- [x] `var` → `const`/`let` (`calc.ts`, `formatter.ts`, `hash.ts`, `BinaryString.tsx`, `appStateStore.ts`, ...)
+- [x] `x !== null && x !== undefined ? x : y` → `x ?? y` (`AppState`, `formatter`, ...)
+- [x] `Object.assign({}, X)` → `{ ...X }`
+- [x] `.substr()` → `.slice()` (`core/utils.tsx`)
 - [ ] Replace `any` with `unknown` or real types (`BinaryString` event, `onValueChanged: any`, `(err as any).message`)
 - [ ] Drop `core/is.ts` in favor of `typeof` / `Array.isArray` (or make them real `obj is T` type guards)
-- [ ] Remove dead code: `enableNewUi = ... || true` in `AppRoot`, commented-out block in `cmd.ts`, web-vitals comments in `index.tsx`
-- [ ] Fix typos (`DEFUALT_COMMAND_OPTIONS`)
+- [x] Remove dead code: `enableNewUi = ... || true` in `AppRoot`, commented-out block in `cmd.ts`, web-vitals comments in `index.tsx`
+- [x] Fix typos (`DEFUALT_COMMAND_OPTIONS`)
 
 ## 5. Dependencies and config
 

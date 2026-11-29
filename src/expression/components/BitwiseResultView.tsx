@@ -223,7 +223,7 @@ class ExpressionElementTableRow extends React.Component<ExpressionElementRowProp
 
     onChangeSign() {
 
-        var op = this.props.expressionItem.getUnderlyingOperand();
+        const op = this.props.expressionItem.getUnderlyingOperand();
 
         this.changeValue(op.value.signed ? op.value.toUnsigned() : op.value.toSigned());
 

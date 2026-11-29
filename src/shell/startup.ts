@@ -28,7 +28,7 @@ function bootstrapAppData() : StartupAppData {
 
 
 function createAppState(env:string) {
-    var stateData = appStateStore.getPersistedData();
+    const stateData = appStateStore.getPersistedData();
     const appState = new AppState(stateData, env);
     appStateStore.watch(appState);
     log.debug("appState initialized", appState);
@@ -36,9 +36,9 @@ function createAppState(env:string) {
 }
 
 function getStartupCommands(appState : AppState) : string[] {
-    var hashArgs = hash.getArgs(window.location.hash);
+    const hashArgs = hash.getArgs(window.location.hash);
 
-    var startupCommands = loadStoredCommands();
+    let startupCommands = loadStoredCommands();
 
     if(startupCommands.length === 0)
         startupCommands = DEFAULT_COMMANDS;

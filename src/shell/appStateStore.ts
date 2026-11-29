@@ -17,7 +17,7 @@ const DEFAULT_DATA : PersistedAppData = {
 
 const appStateStore = {
     getPersistedData() : PersistedAppData {
-        var json = window.localStorage.getItem(storeKey);
+        const json = window.localStorage.getItem(storeKey);
         if(!json) {
             return DEFAULT_DATA;
         }

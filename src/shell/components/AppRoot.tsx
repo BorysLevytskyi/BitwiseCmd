@@ -41,7 +41,7 @@ export default class AppRoot extends React.Component<AppRootProps, AppRootState>
 
     getResultViews() : React.JSX.Element[] {
 
-        var results = this.state.commandResults.map((r, i) => 
+        const results = this.state.commandResults.map((r, i) => 
             <DisplayResultView resultIndex={i} resultKey={r.key} key={r.key} input={r.input} inputHash={hash.encodeHash(r.input)} appState={this.props.appState}>
                 {r.view()}
             </DisplayResultView>);
@@ -53,13 +53,10 @@ export default class AppRoot extends React.Component<AppRootProps, AppRootState>
     }
 
     render() {
-
-        const enableNewUi = this.props.appState.env !== 'prod' || true;
-        const newUi = enableNewUi ? 'new-ui' : '';
         const settingsCss = "settings-button" + (this.props.appState.showSettings ? '' : ' soft');
 
         const layoutClass = this.state.centeredLayout ? 'layout-centered' : 'layout-stretched';
-        return <div className={`app-root ${this.state.uiTheme} ${newUi} ${layoutClass}`}>
+        return <div className={`app-root ${this.state.uiTheme} new-ui ${layoutClass}`}>
                     <div className="header-pane">
                         <DebugIndicators appState={this.props.appState} />
                         <div className="header">

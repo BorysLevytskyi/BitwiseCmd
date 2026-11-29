@@ -21,7 +21,7 @@ const networkingAppModule = {
                 return parsed !== null && parsed !== undefined;
             },
             handle: function(c: CommandInput) {
-                var result = ipAddressParser.parse(c.input);
+                const result = ipAddressParser.parse(c.input);
 
                 if(result === null || result === undefined)
                     return;

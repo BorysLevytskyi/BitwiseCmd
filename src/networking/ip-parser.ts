@@ -91,7 +91,7 @@ const ipAddressParser = {
         const ipAddress = new IpAddress(first, second, third, fourth);
 
         if(matches[5]) {
-            const maskPart = matches[5].substr(1);
+            const maskPart = matches[5].slice(1);
             const maskBits = parseInt(maskPart);
 
             if(maskBits > 32) {

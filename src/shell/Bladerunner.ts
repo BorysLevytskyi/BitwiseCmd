@@ -37,7 +37,7 @@ const startLightsIfWereOnAfterDelay = (): void => {
 
 const addStateListener = (appState: AppState) => {
     
-    var oldTheme = appState.uiTheme;
+    let oldTheme = appState.uiTheme;
 
     appState.onChange(() => {            
 

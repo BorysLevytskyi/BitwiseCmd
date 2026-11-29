@@ -3,7 +3,7 @@ import { CmdShell } from "./cmd";
 describe("CmdShell", () => {
     it("simple command", () => {
 
-        var handler = {
+        const handler = {
             test1() { },
             test2() { }
         };
@@ -11,7 +11,7 @@ describe("CmdShell", () => {
         vi.spyOn(handler, "test1");
         vi.spyOn(handler, "test2");
 
-        var sut = new CmdShell();
+        const sut = new CmdShell();
         sut.command("test1", handler.test1);
 
         sut.execute("test1");
@@ -21,20 +21,20 @@ describe("CmdShell", () => {
     });
 
     it("unknown command", () => {   
-        var sut = new CmdShell();
+        const sut = new CmdShell();
         sut.execute("test1");
     });
 
     it("object handler", () => {   
 
-        var handler = {
+        const handler = {
             canHandle: function(input: string) : boolean { return input === "test2"; },
             handle: function ()  { }
         };
 
         vi.spyOn(handler, "handle");
 
-        var sut = new CmdShell();
+        const sut = new CmdShell();
         sut.command(handler);
 
         sut.execute("test1");

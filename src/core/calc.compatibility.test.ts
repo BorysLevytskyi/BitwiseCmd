@@ -4,7 +4,7 @@ describe("engine comparison", () => {
     
     it("NOT same as in node", () => {
         
-        for(var i = -100; i<100;i++) {
+        for(let i = -100; i<100;i++) {
             const expected = bin(~i);
             const actual = calc.engine.not(bin(i));
             expect(`${i} is ${actual}`).toBe(`${i} is ${(expected)}`);
@@ -12,7 +12,7 @@ describe("engine comparison", () => {
     });
 
     it("OR same as in node", () => {
-        for(var x = -100; x<100;x++) {
+        for(let x = -100; x<100;x++) {
             const y = 5+3%x+x%6*(-x); 
             const expected = bin(x | y);
             const actual = calc.engine.or(bin(x), bin(y));
@@ -22,7 +22,7 @@ describe("engine comparison", () => {
     });
 
     it("AND same as in node", () => {
-        for(var x = -100; x<100;x++) {
+        for(let x = -100; x<100;x++) {
             const y = 5+3%x+x%6*(-x); 
             const expected = bin(x & y);
             const actual = calc.engine.and(bin(x), bin(y));

@@ -3,7 +3,7 @@ import { NumberBase } from '../core/formatter';
 import { INT64_MAX_VALUE, INT64_MIN_VALUE, UINT64_MAX_VALUE } from '../core/const';
 import { Integer, JsNumber, isInteger, asInteger } from '../core/Integer';
 
-var globalId : number = 1;
+let globalId : number = 1;
 
 
 // Represents scalar numeric value

@@ -75,7 +75,7 @@ function tokenizeString(input: string) : string[] {
 function parse(tokens: Token[]) : TreeNode[] {
     const nodes : TreeNode[]  = [];
 
-    for(var i = 0; i<tokens.length; i++) {
+    for(let i = 0; i<tokens.length; i++) {
 
         const c = tokens[i];
 
@@ -89,7 +89,7 @@ function parse(tokens: Token[]) : TreeNode[] {
 }
 
 function findFirst<T>(arr: T[], predicate: (item: T) => boolean): T {
-    for (var i = 0; i < arr.length; i++) {
+    for (let i = 0; i < arr.length; i++) {
         if (predicate(arr[i]))
             return arr[i];
     }

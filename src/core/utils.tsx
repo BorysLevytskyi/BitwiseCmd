@@ -3,9 +3,8 @@ import { Integer, JsNumber, isInteger } from "./Integer";
 function chunkifyString(input: string, chunkSize: number) : string[] {
     
     const result : string[] = [];
-    for(var i=0;i<input.length;i+=chunkSize) {
-        const size = Math.min(chunkSize, input.length-i);
-        result.push(input.substr(i, size));
+    for(let i=0;i<input.length;i+=chunkSize) {
+        result.push(input.slice(i, i + chunkSize));
     }
 
     return result;

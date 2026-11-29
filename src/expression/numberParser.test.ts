@@ -8,7 +8,7 @@ describe("parser", () => {
         const result = numberParser.parse('10');
         expect(result).not.toBeNull();
 
-        var number = result as ParsedNumber;
+        const number = result as ParsedNumber;
         expect(number.value.maxBitSize).toBe(32);
         expect(asIntN(number.value.num())).toBe(10);
         expect(number.base).toBe('dec');
@@ -74,7 +74,7 @@ describe("parser", () => {
         const result = numberParser.parse('0xab');
         expect(result).not.toBeNull();
 
-        var number = result as ParsedNumber;
+        const number = result as ParsedNumber;
         expect(number.value.maxBitSize).toBe(32);
         expect(number.value.num()).toBe(171);
         expect(number.base).toBe('hex');
@@ -82,10 +82,10 @@ describe("parser", () => {
     });
 
     it('parses bin number', () => {
-        var result = numberParser.parse('0b0110');
+        const result = numberParser.parse('0b0110');
         expect(result).not.toBeNull();
 
-        var number = result as ParsedNumber;
+        const number = result as ParsedNumber;
         expect(number.value.num()).toBe(6);
         expect(number.base).toBe('bin');
         expect(number.input).toBe('0b0110');
@@ -100,7 +100,7 @@ describe("parser", () => {
     });
 
     it('parses big int', () => {
-        var v =  numberParser.parse('1l')?.value
+        const v =  numberParser.parse('1l')?.value
         expect(v?.num()).toBe(1);
     });
 
@@ -115,7 +115,7 @@ describe("parser", () => {
     })
 
     it('parses single', () => {
-        var v =  numberParser.parse('1s')?.value
+        const v =  numberParser.parse('1s')?.value
         expect(v?.maxBitSize).toBe(16);
         expect(v?.num()).toBe(1);
         expect(v?.signed).toBe(true);
@@ -125,35 +125,35 @@ describe("parser", () => {
     });
 
     it('parses unsigned single', () => {
-        var v =  numberParser.parse('1us')?.value
+        const v =  numberParser.parse('1us')?.value
         expect(v?.maxBitSize).toBe(16);
         expect(v?.num()).toBe(1);
         expect(v?.signed).toBe(false);
     });
 
     it('parses unsigned int32', () => {
-        var v =  numberParser.parse('1u')?.value
+        const v =  numberParser.parse('1u')?.value
         expect(v?.maxBitSize).toBe(32);
         expect(v?.num()).toBe(1);
         expect(v?.signed).toBe(false);
     });
 
     it('parses unsigned byte', () => {
-        var v =  numberParser.parse('1ub')?.value
+        const v =  numberParser.parse('1ub')?.value
         expect(v?.maxBitSize).toBe(8);
         expect(v?.num()).toBe(1);
         expect(v?.signed).toBe(false);
     });
 
     it('parses unsigned long', () => {
-        var v =  numberParser.parse('1ul')?.value
+        const v =  numberParser.parse('1ul')?.value
         expect(v?.maxBitSize).toBe(64);
         expect(v?.num()).toBe(1);
         expect(v?.signed).toBe(false);
     });
 
     it('parses byte', () => {
-        var v =  numberParser.parse('1b')?.value
+        const v =  numberParser.parse('1b')?.value
         expect(v?.maxBitSize).toBe(8);
         expect(v?.num()).toBe(1);
 

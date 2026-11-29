@@ -43,7 +43,7 @@ export default class BinaryStringView extends React.Component<BinaryStringViewPr
     }
 
     getChildren() {
-        var bits = this.createBits(this.props.binaryString.split(''));
+        const bits = this.createBits(this.props.binaryString.split(''));
 
         if (this.props.emphasizeBytes) {
             return this.splitIntoBytes(bits);
@@ -57,14 +57,14 @@ export default class BinaryStringView extends React.Component<BinaryStringViewPr
         const css = allowFlipBits ? ' flipable' : ''
 
         const disableHighlight = this.props.disableHighlight || false;
-        const firstBitIndex = this.props.valueBitSize !== null && this.props.valueBitSize !== undefined
+        const firstBitIndex = this.props.valueBitSize != null
             ?  bitChars.length - this.props.valueBitSize
             : -1;
 
         return bitChars.map((c, i) => {
 
-            var className = c === '1' ? `one${css}` : `zero${css}`;
-            var tooltip = '';
+            let className = c === '1' ? `one${css}` : `zero${css}`;
+            let tooltip = '';
 
             
             const isExtra = i < firstBitIndex;
@@ -86,7 +86,7 @@ export default class BinaryStringView extends React.Component<BinaryStringViewPr
     splitIntoBytes(bits: React.JSX.Element[]) {
         const bytes = [];
 
-        var key = 0;
+        let key = 0;
         while (bits.length > 0) {
             bytes.push(<span key={key++} className="byte">{bits.splice(0, 8)}</span>);
         }
