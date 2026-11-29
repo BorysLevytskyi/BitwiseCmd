@@ -51,5 +51,5 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 
 ## 7. Smaller items
 
-- [ ] Typed command registry in `module.tsx` files (`{ match, render }`) for easier testing
+- [x] Typed command registry in `module.tsx` files (`{ match, render }`) for easier testing
 - [x] `WhatsNewResultView`: fix invalid nested `<p>` and render the changelog from a data array
