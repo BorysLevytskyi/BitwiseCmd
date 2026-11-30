@@ -7,7 +7,7 @@ Recommendations for modernizing the BitwiseCmd codebase, roughly in priority ord
 - [x] Expose `subscribe()` / `getSnapshot()` on `AppState` and read it via `useSyncExternalStore` (add a `useAppState(selector)` hook)
 - [x] `AppRoot`: replace deprecated `componentWillMount`, fix the never-unsubscribed `appState.onChange()` listener, stop copying the whole mutable `AppState` into component state
 - [x] `BitwiseResultView` / `ExpressionElementTableRow`: replace `forceUpdate()` (caused by in-place operand mutation) with a `useReducer` re-render; `maxSeenLengthNumberOfBits` → state
-- [ ] Make expression operands immutable so the `useReducer` re-render counters in `BitwiseResultView` / `IpAddressView` can go
+- [x] Make expression operands immutable so the `useReducer` re-render counters in `BitwiseResultView` / `IpAddressView` can go
 - [x] `BinaryString` to function component
 - [x] `InputBox` to function component
 - [x] `IpAddressView` to function component
