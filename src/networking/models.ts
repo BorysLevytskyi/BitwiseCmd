@@ -22,12 +22,13 @@ export class IpAddressWithSubnetMask {
     }
 }
 
+/** An IPv4 address. Immutable: `withOctet()` returns a new address. */
 export class IpAddress {
 
-    firstByte: number;
-    secondByte: number;
-    thirdByte: number;
-    fourthByte: number;
+    readonly firstByte: number;
+    readonly secondByte: number;
+    readonly thirdByte: number;
+    readonly fourthByte: number;
 
     constructor(firstByte: number, secondByte: number, thirdByte: number, fourthByte: number) {
         this.firstByte = firstByte;
@@ -48,25 +49,12 @@ export class IpAddress {
             return `${emBin(this.firstByte)}${emBin(this.secondByte)}${emBin(this.thirdByte)}${emBin(this.fourthByte)}`;
     }
 
-    clone(): IpAddress {
-        return new IpAddress(this.firstByte, this.secondByte, this.thirdByte, this.fourthByte);
-    }
-
-    setOctet(octet: OctetNumber, value: number) {
-        switch (octet) {
-            case 1:
-                this.firstByte = value;
-                break;
-            case 2:
-                this.secondByte = value;
-                break;
-            case 3:
-                this.thirdByte = value;
-                break;
-            case 4:
-                this.fourthByte = value;
-                break;
-        }
+    withOctet(octet: OctetNumber, value: number): IpAddress {
+        return new IpAddress(
+            octet === 1 ? value : this.firstByte,
+            octet === 2 ? value : this.secondByte,
+            octet === 3 ? value : this.thirdByte,
+            octet === 4 ? value : this.fourthByte);
     }
 }
 

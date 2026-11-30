@@ -1,16 +1,17 @@
-import calc from "../core/calc";
 import type Operand from "./Operand";
 import type { Expression } from "./expression-interfaces";
 
 export default class ListOfNumbers implements Expression {
-    children: Operand[];
-    expressionString: string;
-    maxBitsLength: number;
+    readonly children: readonly Operand[];
+    readonly expressionString: string;
 
-    constructor(expressionString: string, numbers: Operand[]) {
+    constructor(expressionString: string, numbers: readonly Operand[]) {
         this.expressionString = expressionString;
         this.children = numbers;
-        this.maxBitsLength = numbers.map(n => calc.numberOfBitsDisplayed(n.value)).reduce((n , c) => n >= c ? n : c, 0);
+    }
+
+    withOperand(childIndex: number, operand: Operand): ListOfNumbers {
+        return new ListOfNumbers(this.expressionString, this.children.map((c, i) => i === childIndex ? operand : c));
     }
 
     toString() {

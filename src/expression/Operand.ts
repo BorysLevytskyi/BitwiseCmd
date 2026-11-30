@@ -4,39 +4,34 @@ import { INT64_MAX_VALUE, INT64_MIN_VALUE, UINT64_MAX_VALUE } from '../core/cons
 import type { Integer, JsNumber} from '../core/Integer';
 import { isInteger, asInteger } from '../core/Integer';
 
-let globalId : number = 1;
-
-
-// Represents scalar numeric value
+/**
+ * A scalar numeric value. Immutable: `withValue()` and `withLabel()` return a new operand,
+ * so a parsed expression always keeps the numbers the user typed.
+ */
 export default class Operand implements ExpressionElement {
-    id: number;
-    value: Integer;
-    base: NumberBase;
-    isOperator: boolean;
-    label: string;
+    readonly value: Integer;
+    readonly base: NumberBase;
+    readonly isOperator = false;
+    /** Set to "converted" when the value was converted to the type of another operand. */
+    readonly label: string;
 
-    constructor(value : Integer | JsNumber, base?: NumberBase) {
-        
-         if(!isInteger(value))
-             value = asInteger(value);
+    constructor(value : Integer | JsNumber, base?: NumberBase, label?: string) {
 
-        Operand.validateSupported(value);
+        const integer = isInteger(value) ? value : asInteger(value);
 
-        this.id = globalId++;
-        this.value = value;
+        Operand.validateSupported(integer);
+
+        this.value = integer;
         this.base = base || "dec";
-        this.isOperator = false; 
-        this.label = '';       
-    }
-  
-    setValue(value : Integer) : Operand {
-        this.value = value;
-        return this;
+        this.label = label || '';
     }
 
-    setLabel(label : string) : Operand {
-        this.label = label;
-        return this;
+    withValue(value : Integer) : Operand {
+        return new Operand(value, this.base, this.label);
+    }
+
+    withLabel(label : string) : Operand {
+        return new Operand(this.value, this.base, label);
     }
 
     evaluate() : Operand {
@@ -47,12 +42,16 @@ export default class Operand implements ExpressionElement {
         return this;
     }
 
+    withUnderlyingOperand(operand : Operand) : Operand {
+        return operand;
+    }
+
     toString(): string {
         return this.value.toString();
     }
 
     static validateSupported(num : Integer) {
-        
+
         if(num.signed && (num.value < INT64_MIN_VALUE || num.value > INT64_MAX_VALUE)) {
             throw new Error(`Signed 64-bit numbers are supported in range from ${INT64_MIN_VALUE} to ${INT64_MAX_VALUE}. Given number was ${num}`);
         }

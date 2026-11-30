@@ -1,4 +1,4 @@
-import React, { useReducer, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import formatter from '../../core/formatter';
 import type { FlipBitEventArg as BitClickedEventArg } from '../../core/components/BinaryString';
 import BinaryStringView from '../../core/components/BinaryString';
@@ -23,9 +23,10 @@ type BitwiseResultViewProps = {
 
 export default function BitwiseResultView({ expression, emphasizeBytes, annotateTypes, dimExtraBits }: BitwiseResultViewProps) {
 
-    // Rows change operands of the expression in place (bit flips, undo, sign change),
-    // so the view re-renders explicitly when they report a change.
-    const [, rerender] = useReducer((x: number) => x + 1, 0);
+    // Edits (bit flips, sign changes, undo) replace an operand and produce a new expression.
+    // The `expression` prop is never changed, so undo can return to it.
+    const [current, setCurrent] = useState(expression);
+    const originalItems = useMemo(() => tryCreateModel(expression, emphasizeBytes, annotateTypes)?.items ?? [], [expression, emphasizeBytes, annotateTypes]);
 
     // Once a result has been shown with N bits, keep showing at least N bits
     // so flipping a bit off doesn't make the row shrink.
@@ -34,7 +35,7 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     let model: BitwiseResultViewModel;
 
     try {
-        model = BitwiseResultViewModel.createModel(expression, emphasizeBytes, annotateTypes);
+        model = BitwiseResultViewModel.createModel(current, emphasizeBytes, annotateTypes);
     }
     catch (err) {
         const text = err instanceof Error ? err.message : String(err);
@@ -44,14 +45,14 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     if (model.maxNumberOfBits > maxSeenNumberOfBits)
         setMaxSeenNumberOfBits(model.maxNumberOfBits);
 
-    const allowSignChange = expression instanceof ListOfNumbers;
+    const allowSignChange = current instanceof ListOfNumbers;
     const maxAnnotatedSize = annotateTypes ? Math.max(...model.items.map(i => i.maxBitSize)) : 0;
     const finalMaxBits = Math.max(model.maxNumberOfBits, maxSeenNumberOfBits, maxAnnotatedSize);
 
-    const onValueChanged = () => {
-        loglevel.debug("onValueChanged()");
-        rerender();
-    };
+    function changeOperand(childIndex: number, operand: Operand) {
+        loglevel.debug("changeOperand()", childIndex);
+        setCurrent(c => c.withOperand(childIndex, operand));
+    }
 
     let css = "expression";
 
@@ -60,18 +61,21 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
 
     return <table className={css}>
             <tbody>
-                {model.items.map((itm, i) =>
-                    <ExpressionElementTableRow
+                {model.items.map((itm, i) => {
+                    const { childIndex } = itm;
+                    return <ExpressionElementTableRow
                         key={i}
                         sign={itm.sign}
                         css={itm.css}
                         allowFlipBits={itm.allowFlipBits}
                         allowSignChange={allowSignChange}
                         expressionItem={itm.expressionElement}
+                        originalItem={originalItems[i]?.expressionElement}
                         emphasizeBytes={emphasizeBytes}
                         maxNumberOfBits={finalMaxBits}
                         annotateTypes={annotateTypes}
-                        onValueChanged={onValueChanged} />)}
+                        onChange={childIndex === undefined ? undefined : operand => changeOperand(childIndex, operand)} />;
+                })}
             </tbody>
         </table>;
 }
@@ -84,22 +88,22 @@ type ExpressionElementRowProps = {
     allowFlipBits: boolean,
     allowSignChange: boolean,
     expressionItem: ExpressionElement,
-    onValueChanged: () => void,
+    /** How this row looked before any edits; undo returns to it. */
+    originalItem: ExpressionElement | undefined,
+    /** Replaces the operand this row shows. Not set for rows that can't be edited (results). */
+    onChange: ((operand: Operand) => void) | undefined,
     annotateTypes: boolean
 };
 
 function ExpressionElementTableRow(props: ExpressionElementRowProps) {
-    const { sign, css, maxNumberOfBits, emphasizeBytes, allowFlipBits, allowSignChange, expressionItem, annotateTypes, onValueChanged } = props;
+    const { sign, css, maxNumberOfBits, emphasizeBytes, allowFlipBits, allowSignChange, expressionItem, originalItem, annotateTypes, onChange } = props;
 
-    // The operand this row edits, and its value before any edits (for undo).
-    const [{ scalar, originalValue }] = useState(() => {
-        const operand = expressionItem.getUnderlyingOperand();
-        return { scalar: operand, originalValue: operand.value };
-    });
+    // The operand this row shows and edits, and the same operand before any edits (for undo).
+    const scalar = expressionItem.getUnderlyingOperand();
+    const original = originalItem?.getUnderlyingOperand();
 
     function changeValue(newValue: Integer) {
-        scalar.setValue(newValue);
-        onValueChanged();
+        onChange?.(scalar.withValue(newValue));
     }
 
     function onBitClicked(args: BitClickedEventArg) {
@@ -123,8 +127,7 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
     }
 
     function onChangeSign() {
-        const op = expressionItem.getUnderlyingOperand();
-        changeValue(op.value.signed ? op.value.toUnsigned() : op.value.toSigned());
+        changeValue(scalar.value.signed ? scalar.value.toUnsigned() : scalar.value.toSigned());
     }
 
     function getLabel(): string {
@@ -164,8 +167,8 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
                     {annotateTypes ? null : <p>To see full in-memory binary representation, go to <b>Settings</b> and enable <b>Annotate Data Types</b> toggle. </p>}
             </IconWithToolTip>)
 
-        if (!originalValue.isTheSame(scalar.value))
-            buttons.push(<button key="undo" title='Undo all changes' className='undo' data-control="undo" onClick={() => changeValue(originalValue)}><FontAwesomeIcon icon={iconUndo} /></button>);
+        if (onChange && original && !original.value.isTheSame(scalar.value))
+            buttons.push(<button key="undo" title='Undo all changes' className='undo' data-control="undo" onClick={() => onChange(original)}><FontAwesomeIcon icon={iconUndo} /></button>);
 
         return <React.Fragment>{buttons}</React.Fragment>
     }
@@ -222,6 +225,15 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
             {getControlButtons()}
         </td>
     </tr>;
+}
+
+function tryCreateModel(expression: Expression, emphasizeBytes: boolean, annotateTypes: boolean): BitwiseResultViewModel | null {
+    try {
+        return BitwiseResultViewModel.createModel(expression, emphasizeBytes, annotateTypes);
+    }
+    catch {
+        return null;
+    }
 }
 
 function getLabelString(op: Operand): string {
