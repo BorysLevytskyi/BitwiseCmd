@@ -1,6 +1,10 @@
 import { sendAnalyticsEvent } from './analytics';
 import type AppState from './AppState';
-import type { CmdShell, CommandInput } from './cmd';
+import { UI_THEMES } from './AppState';
+import type { CmdShell } from './cmd';
+import type { CommandDefinition } from './commands';
+import { registerCommands } from './commands';
+import type { AppModule } from './interfaces';
 import AboutResultView from './components/AboutResultView';
 import DonateResultView from './components/DonateResultView';
 import ErrorResultView from './components/ErrorResultView';
@@ -10,112 +14,92 @@ import WhatsnewResultView from './components/WhatsNewResultView';
 import {STARTUP_COMMAND_KEY} from './startup';
 import { INT32_MAX_VALUE, INT64_MAX_VALUE } from '../core/const';
 
-const shellModule = {
-    setup: function(appState: AppState, cmd: CmdShell) {
-        
+export function shellCommands(appState: AppState, cmd: CmdShell): CommandDefinition[] {
+    const commands: CommandDefinition[] = [
+        { match: "help", run: () => <HelpResultView /> },
+        { match: "clear", run: () => appState.clearCommandResults() },
+        { match: "em", run: () => appState.toggleEmphasizeBytes() },
+        ...UI_THEMES.map((theme): CommandDefinition => ({ match: theme, run: () => appState.setUiTheme(theme) })),
+        { match: "iron", run: () => appState.setUiTheme('graphite') }, // legacy alias
+        { match: "settings", run: () => appState.toggleShowSettings() },
+        {
+            match: "bladerunner-easter",
+            run: () => {
+                document.querySelector('.app-root')?.scrollTo(0, 0);
+                cmd.execute("bladerunner");
+                return <TextResultView text="You've discovered the hidden Blade Runner theme. Next time, to activate this theme, use the command 'bladerunner'." />;
+            }
+        },
+        { match: "about", run: () => <AboutResultView /> },
+        { match: "whatsnew", run: () => <WhatsnewResultView /> },
+        { match: "guid", run: () => <TextResultView text={crypto.randomUUID()} /> },
+        { match: "-notrack", run: () => {} },
+        {
+            match: "-debug",
+            run: () => {
+                appState.toggleDebugMode();
+                return <TextResultView text={`Debug Mode: ${appState.debugMode}`} />;
+            }
+        },
+        { match: '-annotate:on', run: () => appState.toggleAnnotateTypes(true) },
+        { match: '-annotate:off', run: () => appState.toggleAnnotateTypes(false) },
+        { match: '-em:off', run: () => appState.toggleEmphasizeBytes(false) },
+        { match: '-em:on', run: () => appState.toggleEmphasizeBytes(true) },
+        { match: "-max", run: () => <TextResultView text={`Int32 ${INT32_MAX_VALUE}\nInt64 ${INT64_MAX_VALUE}`} /> },
+        {
+            match: "donate",
+            run: () => {
+                const eventAction = appState.onDonationClicked() ? "DonateButtonClicked" : "DonateButtonClickedAgain";
+                sendAnalyticsEvent({ eventCategory: "Donation", eventAction });
+                return <DonateResultView />;
+            }
+        },
+        { match: "track", run: () => sendAnalyticsEvent({ eventCategory: 'General', eventAction: 'AnalyticsTest' }) },
+    ];
+
+    // Sets the startup command; for development only.
+    if (appState.env !== 'prod')
+        commands.push(defaultCommand);
+
+    return commands;
+}
+
+const defaultCommand: CommandDefinition = {
+    match: s => s.startsWith('default'),
+    run: c => {
+        const command = c.input.substring('default'.length).trim();
+        let text: string;
+
+        if (command.length === 0) {
+            text = "Default comand: " + localStorage.getItem(STARTUP_COMMAND_KEY);
+        }
+        else if (command === 'clear') {
+            localStorage.removeItem(STARTUP_COMMAND_KEY);
+            text = "Default startup command cleared";
+        }
+        else {
+            localStorage.setItem(STARTUP_COMMAND_KEY, command);
+            text = `Default startup command saved: ${command}`;
+        }
+
+        return <TextResultView text={text} />;
+    }
+};
+
+const shellModule: AppModule = {
+    setup(appState, cmd) {
         cmd.debugMode = appState.debugMode;
         appState.onChange(() => cmd.debugMode = appState.debugMode);
-        
-        cmd.command("help", (c: CommandInput) => appState.addCommandResult(c.input, () => <HelpResultView />));
-        cmd.command("clear", () => appState.clearCommandResults());
-        cmd.command("em", () => appState.toggleEmphasizeBytes());
-        cmd.command("dark", () => appState.setUiTheme('dark'));
-        cmd.command("light", () => appState.setUiTheme('light'));
-        cmd.command("midnight", () => appState.setUiTheme('midnight'));
-        cmd.command("graphite", () => appState.setUiTheme('graphite'));
-        cmd.command("iron", () => appState.setUiTheme('graphite')); // legacy alias
-        cmd.command("settings", () => appState.toggleShowSettings());
-        cmd.command("bladerunner", () => appState.setUiTheme('bladerunner'));
-        cmd.command("bladerunner-easter", (c: CommandInput) => { 
-            document.querySelector('.app-root')!.scrollTo(0, 0);
-            cmd.execute("bladerunner");
-            appState.addCommandResult(c.input, () => <TextResultView text="You've discovered the hidden Blade Runner theme. Next time, to activate this theme, use the command 'bladerunner'." />);            
-        });
-        cmd.command("about", (c: CommandInput) => appState.addCommandResult(c.input, () => <AboutResultView />));
-        cmd.command("whatsnew", (c: CommandInput) => appState.addCommandResult(c.input, () => <WhatsnewResultView />));
-        cmd.command("guid", (c: CommandInput) => {
-            const guid = crypto.randomUUID();
-            appState.addCommandResult(c.input, () => <TextResultView text={guid} />);
-        });
-        cmd.command("-notrack", () => {});
-        cmd.command("-debug", (c: CommandInput) => {
-            appState.toggleDebugMode();
-            const text = `Debug Mode: ${appState.debugMode}`;
-            appState.addCommandResult(c.input, () => <TextResultView text={text}/>);
-        }); 
-        cmd.command('-annotate:on', () => appState.toggleAnnotateTypes(true))
-        cmd.command('-annotate:off', () => appState.toggleAnnotateTypes(false))
-        cmd.command('-em:off', () => appState.toggleEmphasizeBytes(false))
-        cmd.command('-em:on', () => appState.toggleEmphasizeBytes(true))
-        cmd.command("-max", (c:CommandInput) => {
-            const text = `Int32 ${INT32_MAX_VALUE}\nInt64 ${INT64_MAX_VALUE}`
-            appState.addCommandResult(c.input, () => <TextResultView text={text} />)
-        })
 
-        cmd.command("donate", (c:CommandInput) => {
-
-            if(appState.onDonationClicked()) {
-                sendAnalyticsEvent({eventCategory: "Donation", eventAction: "DonateButtonClicked"})
-            }
-            else {
-                sendAnalyticsEvent({eventCategory: "Donation", eventAction: "DonateButtonClickedAgain"})
-            }
-
-            appState.addCommandResult(c.input, () => <DonateResultView />)
-        });
-
-        cmd.command("track", () => {
-            sendAnalyticsEvent({
-                eventCategory: 'General',
-                eventAction: 'AnalyticsTest'
-            });
-        });
-
-        if(appState.env !== 'prod') {            
-            // Default command for development purposes
-            registerDefaultCommand(cmd, appState);
-        };
+        registerCommands(cmd, appState, shellCommands(appState, cmd));
 
         cmd.onError((input: string, err: Error) => appState.addCommandResult(input, () => <ErrorResultView errorMessage={err.toString()} />));
 
-        registerStateChangeHandlers(appState);
+        appState.onChange((state, attribute) => {
+            if (attribute === 'uiTheme')
+                sendAnalyticsEvent({ eventCategory: "UI", eventAction: `set_theme_${state.uiTheme}` });
+        });
     }
-}
+};
 
 export default shellModule;
-
-
-function registerStateChangeHandlers(appState: AppState) {
-    appState.onChange((state: AppState, attribute: keyof AppState) => {
-        if (attribute === 'uiTheme') {
-            sendAnalyticsEvent({ eventCategory: "UI", eventAction: `set_theme_${state.uiTheme}` });
-        }
-    });
-}
-
-function registerDefaultCommand(cmd: CmdShell, appState: AppState) {
-    cmd.command({
-        canHandle: (s: string) => s.indexOf('default') === 0,
-        handle: (s: CommandInput) => {
-
-            const executeCommand = (c: string) => {
-
-                if (c.length === 0) {
-                    return "Default comand: " + localStorage.getItem(STARTUP_COMMAND_KEY);
-                }
-                else if (c === 'clear') {
-                    localStorage.removeItem(STARTUP_COMMAND_KEY);
-                    return "Default startup command cleared";
-                }
-
-                localStorage.setItem(STARTUP_COMMAND_KEY, c);
-                return `Default startup command saved: ${c}`;
-            };
-
-            const command = s.input.substring(7).trim();
-            const result = executeCommand(command);
-            appState.addCommandResult(s.input, () => <TextResultView text={result} />);
-        }
-    });
-}
-

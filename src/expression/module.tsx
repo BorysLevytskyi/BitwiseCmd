@@ -1,5 +1,7 @@
 import type AppState from '../shell/AppState';
-import type { CmdShell, CommandInput } from '../shell/cmd';
+import type { CommandDefinition } from '../shell/commands';
+import { registerCommands } from '../shell/commands';
+import type { AppModule } from '../shell/interfaces';
 import useAppState from '../shell/useAppState';
 import BitwiseResultView from './components/BitwiseResultView';
 import type { Expression } from './expression-interfaces';
@@ -14,18 +16,23 @@ function ExpressionResult({ expression, appState }: { expression: Expression, ap
     return <BitwiseResultView expression={expression} emphasizeBytes={emphasizeBytes} annotateTypes={annotateTypes} dimExtraBits={dimExtraBits} />;
 }
 
-const expressionAppModule = {
-    setup: function(appState: AppState, cmd: CmdShell) {
+export function expressionCommands(appState: AppState): CommandDefinition[] {
+    return [{
+        match: input => parser.canParse(input),
+        run: c => {
+            const expression = parser.parse(c.input);
+            if (expression === null)
+                throw new Error(`Can't parse expression: ${c.input}`);
 
-          // Bitwise Expressions
-          cmd.command({
-            canHandle: (input:string) => parser.canParse(input),
-            handle: function(c: CommandInput) {
-                const expr = parser.parse(c.input);
-                appState.addCommandResult(c.input, () => <ExpressionResult expression={expr!} appState={appState} />);
-            }
-        });
-    }
+            return <ExpressionResult expression={expression} appState={appState} />;
+        }
+    }];
 }
+
+const expressionAppModule: AppModule = {
+    setup(appState, cmd) {
+        registerCommands(cmd, appState, expressionCommands(appState));
+    }
+};
 
 export default expressionAppModule;

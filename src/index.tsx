@@ -1,6 +1,5 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import type { CommandInput } from './shell/cmd';
 import cmd from './shell/cmd';
 import AppRoot from './shell/components/AppRoot';
 import log from 'loglevel';
@@ -10,6 +9,7 @@ import expressionAppModule from './expression/module';
 import shellModule from './shell/module';
 import bootstrapAppData from './shell/startup';
 import UnknownInputResultView from './shell/components/UnknownInputResultView';
+import { registerCommands } from './shell/commands';
 
 
 const appData = bootstrapAppData();
@@ -33,10 +33,10 @@ function  initializeModules() {
     expressionAppModule.setup(appData.appState, cmd);
 
     // Last command handler reports that input is unknown
-    cmd.command({
-        canHandle: () => true,
-        handle: (c: CommandInput) => appData.appState.addCommandResult(c.input, () => <UnknownInputResultView input={c.input}/>)
-    });
+    registerCommands(cmd, appData.appState, [{
+        match: () => true,
+        run: c => <UnknownInputResultView input={c.input}/>
+    }]);
 }
 
 const root = ReactDOM.createRoot(

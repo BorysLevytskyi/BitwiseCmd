@@ -1,69 +1,56 @@
-import type AppState from '../shell/AppState';
-import type { CmdShell, CommandInput, CommandOptions } from '../shell/cmd';
+import type { CommandOptions } from '../shell/cmd';
+import type { CommandDefinition } from '../shell/commands';
+import { registerCommands } from '../shell/commands';
+import type { AppModule } from '../shell/interfaces';
 import ErrorResultView from '../shell/components/ErrorResultView';
 import IpAddressView from './components/IpAddressView';
 import ipAddressParser, {ParsingError} from './ip-parser';
 import { IpAddress, IpAddressWithSubnetMask, SubnetCommand, VpcCommand } from "./models";
-import log from 'loglevel';
 import SubnetView from './components/SubnetView';
 import { createSubnetMaskIp } from './subnet-utils';
 import {sendAnalyticsEvent} from '../shell/analytics';
 import VpcView from './components/VpcView';
 
-const networkingAppModule = {
-    setup: function(appState: AppState, cmd: CmdShell) {
-        
-        // Add Ip Address commands
-        cmd.command({
-            canHandle: (input:string) => {
-                const parsed = ipAddressParser.parse(input);
-                return parsed !== null && parsed !== undefined;
-            },
-            handle: function(c: CommandInput) {
-                const result = ipAddressParser.parse(c.input);
+/** IP addresses, `subnet` and `vpc`. */
+export const networkingCommands: CommandDefinition[] = [{
+    match: input => ipAddressParser.parse(input) !== null,
+    run: c => {
+        const result = ipAddressParser.parse(c.input);
 
-                if(result === null || result === undefined)
-                    return;
+        if(result === null)
+            throw new Error(`Can't parse IP address: ${c.input}`);
 
-                if(result instanceof ParsingError) {
-                    appState.addCommandResult(c.input, () => <ErrorResultView errorMessage={result.errorMessage} />);
-                    return;
-                }
+        if(result instanceof ParsingError)
+            return <ErrorResultView errorMessage={result.errorMessage} />;
 
-                if(result instanceof SubnetCommand) {
-                    appState.addCommandResult(c.input, () => <SubnetView subnet={result} />);
-                    trackCommand('SubnetCommand', c.options);
-                    return;
-                }
+        if(result instanceof SubnetCommand) {
+            trackCommand('SubnetCommand', c.options);
+            return <SubnetView subnet={result} />;
+        }
 
-                if(result instanceof VpcCommand) {
-                    appState.addCommandResult(c.input, () => <VpcView vpc={result} />);
-                    trackCommand('VpcCommand', c.options);
-                    return;
-                }
+        if(result instanceof VpcCommand) {
+            trackCommand('VpcCommand', c.options);
+            return <VpcView vpc={result} />;
+        }
 
-                const ipAddresses : IpAddress[] = [];
-                
-                result.forEach(r => {
-                    if(r instanceof IpAddressWithSubnetMask)
-                    {
-                        ipAddresses.push(r.ipAddress);
-                        ipAddresses.push(createSubnetMaskIp(r));
-                    }
-                    else if(r instanceof IpAddress) {
-                        ipAddresses.push(r);
-                    }                    
-                });
+        const ipAddresses : IpAddress[] = [];
 
-                trackCommand("IpAddressesInput", c.options);
-            
-                appState.addCommandResult(c.input, () => <IpAddressView ipAddresses={ipAddresses} />);
+        result.forEach(r => {
+            if(r instanceof IpAddressWithSubnetMask)
+            {
+                ipAddresses.push(r.ipAddress);
+                ipAddresses.push(createSubnetMaskIp(r));
+            }
+            else if(r instanceof IpAddress) {
+                ipAddresses.push(r);
             }
         });
 
-        log.debug();
+        trackCommand("IpAddressesInput", c.options);
+
+        return <IpAddressView ipAddresses={ipAddresses} />;
     }
-}
+}];
 
 function trackCommand(action: string, ops: CommandOptions) {
     if(!ops.doNotTrack) {
@@ -73,5 +60,11 @@ function trackCommand(action: string, ops: CommandOptions) {
         });
     }
 }
+
+const networkingAppModule: AppModule = {
+    setup(appState, cmd) {
+        registerCommands(cmd, appState, networkingCommands);
+    }
+};
 
 export default networkingAppModule;
