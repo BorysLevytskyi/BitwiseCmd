@@ -39,10 +39,14 @@
     --settings-accent-color: #ffbf69;
 }
 
-/* Blade Runner header effects */
-.bladerunner .header.lights-on { text-shadow: 0 0 4px rgb(255 127 176 / 35%), 0 0 9px rgb(255 127 176 / 22%); }
-
+/* Blade Runner header: a neon sign. Lit tubes have a near-white hot core,
+   a tight saturated halo that fades out in layers, and spill a faint wash of
+   light onto the wall behind them. Gas tubes stutter a few times on ignition. */
 .bladerunner .header h1 {
+    --neon-cyan: 102 217 232;
+    --neon-pink: 255 127 176;
+
+    width: fit-content;
     text-transform: uppercase;
     color: #66d9e8a8;
     cursor: pointer;
@@ -51,44 +55,64 @@
     font-weight: bold;
     user-select: none;
 
-    &.lights-on { color: #66d9e8; text-shadow: 0 0 4px rgb(102 217 232 / 35%), 0 0 9px rgb(102 217 232 / 22%); }
+    &.lights-on {
+        color: #b9f4fb;
+        text-shadow:
+            0 0 1px rgb(255 255 255 / 80%),
+            0 0 3px rgb(var(--neon-cyan) / 90%),
+            0 0 7px rgb(var(--neon-cyan) / 60%),
+            0 0 16px rgb(var(--neon-cyan) / 35%),
+            0 0 32px rgb(var(--neon-cyan) / 18%);
 
+        & .header-cmd {
+            color: #ffc4dc;
+            text-shadow:
+                0 0 1px rgb(255 255 255 / 80%),
+                0 0 3px rgb(var(--neon-pink) / 90%),
+                0 0 7px rgb(var(--neon-pink) / 60%),
+                0 0 16px rgb(var(--neon-pink) / 35%),
+                0 0 32px rgb(var(--neon-pink) / 18%);
+        }
+    }
+
+    /* Light spilled onto the wall: cyan behind "Bitwise", pink behind "Cmd" */
     &.lights-on::after {
         content: "";
         position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translate(-30%, -50%);
-        width: 20%;
-        height: 120%;
+        inset: -40% -15%;
         pointer-events: none;
-        z-index: 0;
-        background:
-            radial-gradient(ellipse at center,
-                rgb(102 217 232 / 70%) 0%,
-                rgb(102 217 232 / 45%) 22%,
-                transparent 60%),
-            radial-gradient(ellipse at center,
-                rgb(255 127 176 / 55%) 0%,
-                rgb(255 127 176 / 35%) 35%,
-                transparent 72%);
-        filter: blur(35px);
+        z-index: -1;
+        background: linear-gradient(90deg,
+            rgb(var(--neon-cyan) / 0%) 0%,
+            rgb(var(--neon-cyan) / 22%) 25%,
+            rgb(var(--neon-cyan) / 18%) 55%,
+            rgb(var(--neon-pink) / 20%) 75%,
+            rgb(var(--neon-pink) / 0%) 100%);
+        border-radius: 50%;
+        filter: blur(18px);
+    }
 
-        @media (prefers-reduced-motion: no-preference) {
-            animation: flicker 1s forwards;
-        }
+    @media (prefers-reduced-motion: no-preference) {
+        &.lights-on,
+        &.lights-on::after { animation: neon-ignite 1.2s linear both; }
     }
 }
 
-@keyframes flicker {
-    20%, 24%, 55% { opacity: 0; }
-    40%, 80%, 100% { opacity: 1; }
+/* Uneven stutter of a tube striking, then steady */
+@keyframes neon-ignite {
+    0% { opacity: 0.35; }
+    6% { opacity: 1; }
+    9% { opacity: 0.35; }
+    14% { opacity: 0.9; }
+    16% { opacity: 0.4; }
+    30% { opacity: 0.4; }
+    33% { opacity: 1; }
+    36% { opacity: 0.6; }
+    40%, 100% { opacity: 1; }
 }
 
 /* Blade Runner-specific component tweaks */
 .bladerunner .accent1 button:hover { text-shadow: 0 0 2px #e3a600; }
-
-.bladerunner .command-link:is(:hover, :focus) { text-shadow: 0 0 2px rgb(69 243 255 / 95%); }
 
 .bladerunner :is(a.hashLink, button.hashLink, .undo button):hover {
     text-shadow: 0 0 2px color-mix(in srgb, currentColor 50%, transparent);
@@ -103,9 +127,34 @@
     filter: drop-shadow(0 0 2px currentColor);
 }
 
-/* Neon hover glow for top-links controls (colors come from theme.css tokens) */
-.bladerunner .top-links :is(a, button):is(:hover, :focus) {
-    text-shadow: 0 0 2px color-mix(in srgb, currentColor 50%, transparent);
+/* Links light up like a small lamp on hover: a bright core, a layered halo
+   shared by text and icon, and a faint wash on the wall behind. The glow takes
+   the link's own color (currentColor): amber for top links, cyan for the rest. */
+.bladerunner :is(.top-links :is(a, button), .command-link, a:not(.hashLink)) {
+    border-radius: 50%;
 
-    & :is(.icon, svg) { filter: drop-shadow(0 0 2px rgb(255 127 176 / 50%)); }
+    @media (prefers-reduced-motion: no-preference) {
+        transition: text-shadow 0.15s ease-out, background-color 0.15s ease-out;
+
+        & :is(.icon, svg) { transition: filter 0.15s ease-out; }
+    }
+
+    &:is(:hover, :focus) {
+        text-shadow:
+            0 0 1px color-mix(in srgb, currentColor 90%, white),
+            0 0 4px color-mix(in srgb, currentColor 60%, transparent),
+            0 0 10px color-mix(in srgb, currentColor 30%, transparent);
+        background: radial-gradient(closest-side, color-mix(in srgb, currentColor 10%, transparent), transparent);
+
+        & :is(.icon, svg) {
+            filter:
+                drop-shadow(0 0 2px color-mix(in srgb, currentColor 70%, transparent))
+                drop-shadow(0 0 6px color-mix(in srgb, currentColor 35%, transparent));
+        }
+    }
+}
+
+/* A lit command link burns a little brighter than an unlit one */
+.bladerunner .command-link:is(:hover, :focus) {
+    color: color-mix(in srgb, var(--command-link-color) 75%, white);
 }
