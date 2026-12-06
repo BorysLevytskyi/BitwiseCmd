@@ -156,15 +156,18 @@ const calc = {
 
         let resultBin = operation(bin1, bin2);
 
+        // equalizeSize gives both operands the same type, so the result has it too:
+        // only a signed result reads its highest bit as the sign.
+        const signed = num1.signed;
         let m = BigInt(1);
-    
-        if(resultBin[0] === '1') {
+
+        if(signed && resultBin[0] === '1') {
             resultBin = this.engine.applyTwosComplement(resultBin);
             m = BigInt(-1);
         }
 
         const result = BigInt("0b" + resultBin) * m;
-        return new Integer(result, num1.maxBitSize);
+        return new Integer(result, num1.maxBitSize, signed);
     },
 
     engine: { 
