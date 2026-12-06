@@ -123,6 +123,32 @@ describe('brackets: non-annotated', () => {
         ]);
     });
 
+    it('collapses and expands all groups from the result header', async () => {
+        await MainPage.executeExpression('(12&10)|(5^(3&6))');
+
+        await MainPage.toggleAllGroups();
+        await assertExpressionResult([
+            { label: '12', bin: '00001100' },
+            { sign: '&', label: '10', bin: '00001010' },
+            { sign: '=', label: '8', bin: '00001000' },
+            { sign: '|', label: '(5^(3&6))', bin: '00000111' },
+            { sign: '=', label: '15', bin: '00001111' }
+        ]);
+
+        await MainPage.toggleAllGroups();
+        await assertExpressionResult([
+            { label: '12', bin: '00001100' },
+            { sign: '&', label: '10', bin: '00001010' },
+            { sign: '=', label: '8', bin: '00001000' },
+            { sign: '|', label: '(5^(3&6))', bin: '00000111' },
+            { label: '5', bin: '00000101' },
+            { sign: '^', label: '(3&6)', bin: '00000010' },
+            { label: '3', bin: '00000011' },
+            { sign: '&', label: '6', bin: '00000110' },
+            { sign: '=', label: '15', bin: '00001111' }
+        ]);
+    });
+
     it('recalculates a group when a bit in it is flipped', async () => {
         await MainPage.executeExpression('8|(1&3)');
 

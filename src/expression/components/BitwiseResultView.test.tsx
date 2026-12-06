@@ -3,6 +3,7 @@ import BitwiseResultView from './BitwiseResultView';
 import type { ListOfNumbers } from '../expression';
 import { parser } from '../expression';
 import type { Expression } from '../expression-interfaces';
+import { ResultActionsContext } from '../../shell/components/ResultActions';
 
 function renderExpression(input: string, annotateTypes: boolean) {
     const expression = parser.parse(input) as Expression;
@@ -115,6 +116,36 @@ describe('BitwiseResultView groups', () => {
         fireEvent.click(bits[bits.length - 1]!);
 
         expect(labels(container)).toEqual(['8', '|(0&3)', '0', '&3', '=8']);
+    });
+
+    it('collapses and expands all groups from the result header', () => {
+        const header = document.createElement('div');
+        document.body.appendChild(header);
+
+        const { container } = render(<ResultActionsContext.Provider value={header}>
+            <BitwiseResultView expression={parser.parse('(12&10)|(5^(3&6))') as Expression} emphasizeBytes={false} annotateTypes={false} dimExtraBits={false} />
+        </ResultActionsContext.Provider>);
+
+        const action = () => header.querySelector<HTMLButtonElement>('[data-control="toggle-groups"]')!;
+
+        expect(action().getAttribute('aria-label')).toBe('Collapse all');
+        fireEvent.click(action());
+        expect(labels(container)).toEqual(['12', '&10', '=8', '|(5^(3&6))', '=15']);
+
+        expect(action().getAttribute('aria-label')).toBe('Expand all');
+        fireEvent.click(action());
+        expect(labels(container)).toEqual(['12', '&10', '=8', '|(5^(3&6))', '5', '^(3&6)', '3', '&6', '=15']);
+
+        header.remove();
+    });
+
+    it('adds no header action without groups', () => {
+        const header = document.createElement('div');
+        render(<ResultActionsContext.Provider value={header}>
+            <BitwiseResultView expression={parser.parse('1|2') as Expression} emphasizeBytes={false} annotateTypes={false} dimExtraBits={false} />
+        </ResultActionsContext.Provider>);
+
+        expect(header.childElementCount).toBe(0);
     });
 
     it('has no bracket column without groups', () => {

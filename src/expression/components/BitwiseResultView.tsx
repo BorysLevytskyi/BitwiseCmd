@@ -10,10 +10,11 @@ import { ListOfNumbers } from '../expression';
 import calc from '../../core/calc';
 import type { Integer } from '../../core/Integer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRotateLeft as iconUndo } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRotateLeft as iconUndo, faDownLeftAndUpRightToCenter as iconCollapseAll, faUpRightAndDownLeftFromCenter as iconExpandAll } from '@fortawesome/free-solid-svg-icons';
 import { faCircleQuestion as iconTip } from '@fortawesome/free-regular-svg-icons';
 import loglevel from 'loglevel';
 import IconWithToolTip from '../../shell/components/IconWithTooltip';
+import ResultAction from '../../shell/components/ResultActions';
 
 type BitwiseResultViewProps = {
     expression: Expression;
@@ -73,13 +74,25 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
         css += " dim-extra-bits";
 
     const maxDepth = model.maxDepth;
+    const groupIds = model.items.flatMap(r => r.groupId === undefined ? [] : [r.groupId]);
+    const anyGroupOpen = groupIds.some(g => !closedGroups.has(g));
 
     // Rows are shown when all groups that contain them are open. `i` stays the row's index in the model, which undo relies on.
     const visible = model.items
         .map((row, i) => ({ row, i }))
         .filter(({ row }) => row.insideGroups.every(g => !closedGroups.has(g)));
 
-    return <table className={css} style={maxDepth > 0 ? { '--group-depth': maxDepth } as React.CSSProperties : undefined}>
+    return <>
+        {groupIds.length === 0 ? null :
+            <ResultAction>
+                <button type="button" className="hashLink" data-control="toggle-groups"
+                    title={anyGroupOpen ? 'Hide the steps of all parts in brackets' : 'Show the steps of all parts in brackets'}
+                    aria-label={anyGroupOpen ? 'Collapse all' : 'Expand all'}
+                    onClick={() => setClosedGroups(anyGroupOpen ? new Set(groupIds) : new Set())}>
+                    <FontAwesomeIcon className="icon" icon={anyGroupOpen ? iconCollapseAll : iconExpandAll} size="xs" />
+                </button>
+            </ResultAction>}
+        <table className={css} style={maxDepth > 0 ? { '--group-depth': maxDepth } as React.CSSProperties : undefined}>
             <tbody>
                 {visible.map(({ row: itm, i }, v) => {
                     const { operandIndex } = itm;
@@ -97,7 +110,8 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
                         onChange={operandIndex === undefined ? undefined : operand => changeOperand(operandIndex, operand)} />;
                 })}
             </tbody>
-        </table>;
+        </table>
+    </>;
 }
 
 /** A bracket line for each group that contains a row. It starts on the group's first step and ends on its last. */

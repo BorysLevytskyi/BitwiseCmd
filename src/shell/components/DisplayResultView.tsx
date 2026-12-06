@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import React, { useState } from 'react';
 import type AppState from '../AppState';
 import loglevel from 'loglevel';
+import { ResultActionsContext } from './ResultActions';
 
 
 type DisplayResultProps = {
@@ -20,6 +21,8 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
         const appState = props.appState;
         const link = window.location.origin + window.location.pathname + '#' + props.inputHash;
         const [copied, setCopied] = useState(false);
+        // Where the view shown in this result puts its own actions.
+        const [actions, setActions] = useState<HTMLElement | null>(null);
         const copiedText = copied ? 'copied' : '';
 
         async function copyLink() {
@@ -38,6 +41,7 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
                         <div className="input mono">
                                 <span className="cur">&gt;</span>
                                 <span className="input-string">{props.input}</span>
+                                    <span className="result-actions" ref={setActions} />
                                     <a className="hashLink" title="Copy link for this expression" onClick={async () => {return await copyLink()}} href={link}>
                                         <FontAwesomeIcon className="icon" icon={copied ? faCheck : faLink} size="xs" />
                                     </a>
@@ -47,7 +51,9 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
                                     </button>
                             </div>
                         <div className="content">
-                            {props.children}
+                            <ResultActionsContext.Provider value={actions}>
+                                {props.children}
+                            </ResultActionsContext.Provider>
                         </div>
                     </div>;
 }

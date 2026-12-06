@@ -176,8 +176,8 @@ a.hashLink { font-size: 1.1em; }
         color: var(--accent1-color, inherit);
 
         /* The arrow is not part of the label's text. */
-        &::before { content: "\25BE\00A0"; }
-        &[aria-expanded="false"]::before { content: "\25B8\00A0"; }
+        &::before { content: "\25BE"; }
+        &[aria-expanded="false"]::before { content: "\25B8"; }
         &:hover { text-decoration: underline; }
 
         &:focus-visible {
