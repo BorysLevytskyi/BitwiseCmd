@@ -140,9 +140,56 @@ a.hashLink { font-size: 1.1em; }
     & .prefix { font-weight: normal; display: none; font-size: 0.9em; }
     & .other { font-size: 0.9em; }
     & .sign { text-align: right; padding-right: 5px; }
+
+    /* Groups: a part of an expression in brackets. The group row shows its value; its steps follow, marked by a bracket line on the left. */
+    & .group-rails {
+        position: relative;
+        width: calc(var(--group-depth, 1) * 0.6em + 0.3em);
+        min-width: 0.9em;
+        padding: 0;
+    }
+
+    & .rail {
+        position: absolute;
+        inset-block: 0;
+        width: 0.35em;
+        border-left: 2px solid var(--accent1-color, currentColor);
+        opacity: 0.7;
+    }
+
+    & .rail-start {
+        top: 0.4em;
+        border-top: 2px solid var(--accent1-color, currentColor);
+        border-top-left-radius: 0.3em;
+    }
+
+    & .rail-end {
+        bottom: 0.4em;
+        border-bottom: 2px solid var(--accent1-color, currentColor);
+        border-bottom-left-radius: 0.3em;
+    }
+
+    & .group-toggle {
+        font: inherit;
+        font-weight: normal;
+        padding: 0;
+        color: var(--accent1-color, inherit);
+
+        /* The arrow is not part of the label's text. */
+        &::before { content: "\25BE\00A0"; }
+        &[aria-expanded="false"]::before { content: "\25B8\00A0"; }
+        &:hover { text-decoration: underline; }
+
+        &:focus-visible {
+            outline: 2px solid var(--accent1-color, currentColor);
+            outline-offset: 2px;
+        }
+    }
 }
 
 .expression-result td { border-top: dotted 1px gray; }
+
+.expression-result td.group-rails { border-top: none; }
 .hex .prefix { display: inline; }
 
 .flipable {

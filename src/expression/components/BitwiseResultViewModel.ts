@@ -1,4 +1,4 @@
-import { Operand, ListOfNumbers, BitwiseOperation, UnaryNode } from '../expression';
+import { Operand, ListOfNumbers, BitwiseOperation, UnaryNode, BinaryNode } from '../expression';
 import type { ExpressionNode } from '../expression';
 import { applyOperator, countOperands } from '../ExpressionNode';
 import type { Expression } from '../expression-interfaces';
@@ -24,6 +24,14 @@ export type ExpressionRowModel = {
     maxBitSize: number;
     /** The index of the operand (in the order operands are written) this row shows. Set only for rows of numbers the user typed, which can be edited. */
     operandIndex?: number;
+    /** Shown in place of the operand as the row's label, e.g. "(5|3)" for a group row. */
+    label?: string;
+    /** How many groups contain this row. 0 = top level. */
+    depth: number;
+    /** Set on a group row: the id of the group (a part of the expression in brackets) whose value the row shows. Its steps follow it. */
+    groupId?: string;
+    /** The ids of the groups that contain this row, outermost first. The row is shown only when all of them are open. */
+    insideGroups: string[];
 }
 
 /** A computed value and the row that shows it. */
@@ -39,6 +47,9 @@ export default class BitwiseResultViewModel {
     maxNumberOfBits: number;
     allowFlipBits: boolean;
     annotateDataTypes: boolean;
+    /** The groups the rows being added are inside of, outermost first. */
+    private groups: string[] = [];
+    private groupCount = 0;
 
     constructor({ emphasizeBytes, allowFlipBits, annotateDataTypes } : Config) {
         this.emphasizeBytes = emphasizeBytes;
@@ -55,7 +66,11 @@ export default class BitwiseResultViewModel {
         return model;
     }
 
-    /** Shows how the expression is computed: a row for every operand and every intermediate result, in the order they are computed. */
+    /**
+     * Shows how the expression is computed: a row for every operand and every intermediate result, in the order they are computed.
+     * A part in brackets that has to be computed before the operator applied to it is shown as a group:
+     * a row with its value, followed by the steps that compute it.
+     */
     static buildBitwiseOperation (expr : BitwiseOperation, config : Config) {
         const m = new BitwiseResultViewModel(config);
         m.addNode(expr.root, 0);
@@ -78,18 +93,18 @@ export default class BitwiseResultViewModel {
         const rightOperand = firstOperand + countOperands(node.left);
 
         if(node.isShift) {
-            // Rows for a shift amount that has to be computed first.
-            if(!isSimple(node.right))
-                this.addNode(node.right, rightOperand);
+            const { result, right: amount } = applyOperator(left.value, node.operator, node.right.evaluate());
 
-            const { result } = applyOperator(left.value, node.operator, node.right.evaluate());
+            // A shift amount that has to be computed is a group.
+            if(!isSimple(node.right)) {
+                this.addGroup(node.operator, node.right, amount, rightOperand);
+                return { value: result, row: this.addResultRow('=', result) };
+            }
+
             return { value: result, row: this.addResultRow(node.operator + formatNode(node.right), result) };
         }
 
-        // An operand, or an operator applied to an operand (e.g. "~2"), shares the row with the operator.
-        // Anything else gets its own rows first.
-        const right = isSimple(node.right) ? null : this.addNode(node.right, rightOperand);
-        const { result, left: leftUsed, right: rightUsed } = applyOperator(left.value, node.operator, right?.value ?? node.right.evaluate());
+        const { result, left: leftUsed, right: rightUsed } = applyOperator(left.value, node.operator, node.right.evaluate());
 
         // Operands converted to a common type are shown converted.
         if(leftUsed !== left.value)
@@ -106,12 +121,47 @@ export default class BitwiseResultViewModel {
                 value: node.right.evaluate(),
                 allowFlipBits: this.allowFlipBits,
                 maxBitSize: node.right.operand.value.maxBitSize,
-                operandIndex: rightOperand
+                operandIndex: rightOperand,
+                depth: this.groups.length,
+                insideGroups: [...this.groups]
             }, node.right.operand);
         else
-            this.addResultRow(node.operator, rightUsed);
+            // Anything else is a group.
+            this.addGroup(node.operator, node.right, rightUsed, rightOperand);
 
         return { value: result, row: this.addResultRow('=', result) };
+    }
+
+    /**
+     * Adds a group: a row that shows `value` (the value of `node`, with `operator` applied to it), followed by the steps that compute `node`.
+     * The steps leave out their final "=" row, since the group row shows that value.
+     */
+    private addGroup(operator: string, node: ExpressionNode, value: Operand, firstOperand: number) {
+        const groupId = `g${++this.groupCount}`;
+
+        this.addRow({
+            sign: operator,
+            css: 'expression-result expression-group',
+            operand: value,
+            prefix: '',
+            value,
+            allowFlipBits: false,
+            maxBitSize: value.value.maxBitSize,
+            label: formatNode(node),
+            groupId,
+            depth: this.groups.length,
+            insideGroups: [...this.groups]
+        }, value);
+
+        this.groups.push(groupId);
+        const firstStep = this.items.length;
+        this.addNode(node, firstOperand);
+        this.groups.pop();
+
+        // The last step of an operation is its "=" row.
+        const last = this.items.at(-1);
+        if(node instanceof BinaryNode && this.items.length - 1 > firstStep && last?.sign === '=')
+            this.items.pop();
     }
 
     private addUnaryNode(node: UnaryNode, firstOperand: number) : Step {
@@ -127,7 +177,9 @@ export default class BitwiseResultViewModel {
                 value: node.operand,
                 allowFlipBits: this.allowFlipBits,
                 maxBitSize: result.value.maxBitSize,
-                operandIndex: firstOperand
+                operandIndex: firstOperand,
+                depth: this.groups.length,
+                insideGroups: [...this.groups]
             }, result);
 
             return { value: result, row: this.addResultRow('=', result) };
@@ -153,6 +205,11 @@ export default class BitwiseResultViewModel {
         this.maxNumberOfBits = Math.max(this.calcMaxNumberOfBits(operand), this.maxNumberOfBits);
     }
 
+    /** The deepest nesting of groups in the rows. */
+    get maxDepth(): number {
+        return Math.max(0, ...this.items.map(r => r.depth));
+    }
+
     /** Adds a row for a number the user typed, which can be edited. */
     private addOperandRow(sign: string, operand: Operand, operandIndex: number) : number {
         return this.addRow({
@@ -163,7 +220,9 @@ export default class BitwiseResultViewModel {
             value: operand,
             allowFlipBits: this.allowFlipBits,
             maxBitSize: operand.value.maxBitSize,
-            operandIndex
+            operandIndex,
+            depth: this.groups.length,
+            insideGroups: [...this.groups]
         }, operand);
     };
 
@@ -176,7 +235,9 @@ export default class BitwiseResultViewModel {
             prefix: '',
             value: result,
             allowFlipBits: false,
-            maxBitSize: result.value.maxBitSize
+            maxBitSize: result.value.maxBitSize,
+            depth: this.groups.length,
+            insideGroups: [...this.groups]
         }, result);
     };
 

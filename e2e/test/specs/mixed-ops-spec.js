@@ -1,5 +1,5 @@
 import { MainPage } from '../pageobjects/main.page.js';
-import { assertOperation } from '../utils/assertions.js';
+import { assertOperation, assertExpressionResult as assertExpressionResultRows } from '../utils/assertions.js';
 
 describe('mixed operations: left-to-right evaluation', () => {
 
@@ -74,8 +74,36 @@ describe('mixed operations: left-to-right evaluation', () => {
         ]);
     });
 
-    it('parentheses are not supported and produce an error', async () => {
-        await MainPage.executeExpression('1+(2*3)');
+    it('computes a part in brackets first: 1+(2*3) => 6 then 7', async () => {
+        await assertOperation('1+(2*3)', [
+            { label: '1', bin: '00000001' },
+            { sign: '+', label: '(2*3)', bin: '00000110' },
+            { label: '2', bin: '00000010' },
+            { sign: '*', label: '3', bin: '00000011' },
+            { sign: '=', label: '7', bin: '00000111' }
+        ]);
+    });
+
+    it('hides the steps of a part in brackets when its row is clicked', async () => {
+        await assertOperation('1+(2*3)', [
+            { label: '1', bin: '00000001' },
+            { sign: '+', label: '(2*3)', bin: '00000110' },
+            { label: '2', bin: '00000010' },
+            { sign: '*', label: '3', bin: '00000011' },
+            { sign: '=', label: '7', bin: '00000111' }
+        ]);
+
+        await MainPage.click('button.group-toggle');
+
+        await assertExpressionResultRows([
+            { label: '1', bin: '00000001' },
+            { sign: '+', label: '(2*3)', bin: '00000110' },
+            { sign: '=', label: '7', bin: '00000111' }
+        ]);
+    });
+
+    it('reports a bracket that is not closed', async () => {
+        await MainPage.executeExpression('1+(2*3');
         const errors = await MainPage.getErrors();
         await expect(errors.length).toBeGreaterThan(0);
     });

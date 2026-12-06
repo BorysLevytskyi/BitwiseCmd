@@ -31,12 +31,26 @@ describe('rows of parsed expressions', () => {
     });
 });
 
+/** Each row as in `rows()`, indented by its depth, with the label of a group row and its id in braces. */
+function groupRows(expr: Expression): string[] {
+    return BitwiseResultViewModel.createModel(expr, false, false).items.map(r => {
+        const indent = '  '.repeat(r.depth);
+        if (r.groupId !== undefined)
+            return `${indent}${r.sign}${r.label} = ${r.value.value.toString()} {${r.groupId}}`;
+
+        let text = r.sign + r.prefix + r.operand.value.toString();
+        if (r.operandIndex !== undefined)
+            text += ` #${r.operandIndex}`;
+        return indent + text;
+    });
+}
+
 describe('rows of nested expressions', () => {
-    it('computes a nested right operand before the operator that uses it', () => {
+    it('shows a nested right operand as a group: its value first, then the steps that compute it', () => {
         // 1 | (2 & 3)
         const expr = tree(new BinaryNode(n(1), '|', new BinaryNode(n(2), '&', n(3))));
 
-        expect(rows(expr)).toEqual(['1 #0', '2 #1', '&3 #2', '=2', '|2', '=3']);
+        expect(groupRows(expr)).toEqual(['1 #0', '|(2&3) = 2 {g1}', '  2 #1', '  &3 #2', '=3']);
     });
 
     it('applies ~ to a nested expression after computing it', () => {
@@ -46,17 +60,41 @@ describe('rows of nested expressions', () => {
         expect(rows(expr)).toEqual(['1 #0', '|2 #1', '=3', '~-4']);
     });
 
-    it('computes a nested shift amount first', () => {
+    it('shows a nested shift amount as a group', () => {
         // 1 << (1+1)
         const expr = tree(new BinaryNode(n(1), '<<', new BinaryNode(n(1), '+', n(1))));
 
-        expect(rows(expr)).toEqual(['1 #0', '1 #1', '+1 #2', '=2', '<<(1+1)4']);
+        expect(groupRows(expr)).toEqual(['1 #0', '<<(1+1) = 2 {g1}', '  1 #1', '  +1 #2', '=4']);
+    });
+
+    it('nests groups', () => {
+        expect(groupRows(parser.parse('(12&10)|(5^(3&6))')!)).toEqual([
+            '12 #0',
+            '&10 #1',
+            '=8',
+            '|(5^(3&6)) = 7 {g1}',
+            '  5 #2',
+            '  ^(3&6) = 2 {g2}',
+            '    3 #3',
+            '    &6 #4',
+            '=15'
+        ]);
+    });
+
+    it('records the groups that contain each row', () => {
+        const items = BitwiseResultViewModel.createModel(parser.parse('1|(2^(3&4))')!, false, false).items;
+
+        expect(items.map(r => r.insideGroups.join(','))).toEqual(['', '', 'g1', 'g1', 'g1,g2', 'g1,g2', '']);
+    });
+
+    it('keeps the steps of a group that applies ~ to a nested expression', () => {
+        expect(groupRows(parser.parse('3&~(1|2)')!)).toEqual(['3 #0', '&~(1|2) = -4 {g1}', '  1 #1', '  |2 #2', '  =3', '  ~-4', '=0']);
     });
 
     it('edits operands of nested expressions by their index', () => {
         const expr = tree(new BinaryNode(n(1), '|', new BinaryNode(n(2), '&', n(3))));
 
-        expect(rows(expr.withOperand(2, n(6)))).toEqual(['1 #0', '2 #1', '&6 #2', '=2', '|2', '=3']);
-        expect(rows(expr.withOperand(1, n(7)))).toEqual(['1 #0', '7 #1', '&3 #2', '=3', '|3', '=3']);
+        expect(groupRows(expr.withOperand(2, n(6)))).toEqual(['1 #0', '|(2&6) = 2 {g1}', '  2 #1', '  &6 #2', '=3']);
+        expect(groupRows(expr.withOperand(1, n(7)))).toEqual(['1 #0', '|(7&3) = 3 {g1}', '  7 #1', '  &3 #2', '=3']);
     });
 });

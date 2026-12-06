@@ -12,8 +12,15 @@ type ChangelogEntry = {
 // Newest first.
 const changelog: ChangelogEntry[] = [
     {
-        date: 'Nov 28th, 2025',
+        date: 'Dec 5th, 2026',
         isNew: true,
+        content: <ul>
+            <li>Expressions now support brackets: <code><CommandLink text="12 & (5 | 3)" /></code>, <code><CommandLink text="(12 & 10) | (5 ^ (3 & 6))" /></code>.
+                A part in brackets is shown as one row with its value. Click it to show or hide the steps that compute it.</li>
+        </ul>
+    },
+    {
+        date: 'Nov 28th, 2025',
         content: <ul>
             <li>Introduced a new <CommandLink text="graphite" /> theme inspired by industrial gradients.</li>
         </ul>

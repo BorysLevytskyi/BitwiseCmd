@@ -65,7 +65,7 @@ function HelpResultView() {
                         <li><code>/</code> — division (truncates toward zero*)</li>
                     </ul>
                     <div className='important-note'>
-                        <FontAwesomeIcon icon={faCircleExclamation} size='lg'/> <a target='_blank' href='https://en.cppreference.com/w/c/language/operator_precedence' rel="noreferrer">Operator precedence</a> is IGNORED. Operators are executed <strong>left-to-right</strong>.
+                        <FontAwesomeIcon icon={faCircleExclamation} size='lg'/> <a target='_blank' href='https://en.cppreference.com/w/c/language/operator_precedence' rel="noreferrer">Operator precedence</a> is IGNORED. Operators are executed <strong>left-to-right</strong>. Use brackets to compute a part of an expression first: <code><CommandLink text="12 & (5 | 3)" /></code>.
                     </div>
                     <p className='description'>
                         * “Truncates toward zero” means the fractional part is discarded and the quotient is rounded toward 0.

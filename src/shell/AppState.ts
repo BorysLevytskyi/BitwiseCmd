@@ -2,7 +2,7 @@ import type React from 'react';
 import log from 'loglevel';
 import type { Env } from './interfaces';
 
-export const APP_VERSION = 11;
+export const APP_VERSION = 12;
 
 export const UI_THEMES = ['dark', 'light', 'midnight', 'graphite', 'bladerunner'] as const;
 export type UiTheme = typeof UI_THEMES[number];
