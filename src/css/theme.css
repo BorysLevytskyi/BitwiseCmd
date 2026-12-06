@@ -70,8 +70,11 @@
 
     & .solid-border {
         border: solid 1px var(--solid-border-color, var(--button-border-color, currentColor));
-        background-color: var(--panel-bg-color, transparent);
+        background-color: var(--panel-bg-color, var(--solid-bg-color, transparent));
     }
+
+    /* A tooltip among a result's actions would otherwise take the faint color of its icon */
+    & .tooltip { color: var(--text-color); }
 
     & .help code,
     & .help code a {
