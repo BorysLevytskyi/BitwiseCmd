@@ -60,38 +60,17 @@ const calc = {
     },
 
     lshift (num: Integer, numBytes : JsNumber) : Integer {
-
-        let bytes = asIntN(numBytes);
-
-        if(num.maxBitSize === bytes)
-            return num; // Preserve C undefined behavior
-        
-        while(bytes > num.maxBitSize) bytes -= num.maxBitSize;
-
+        const bytes = shiftCount(num, numBytes);
         return this._executeForSingleOperand(num, bin => this.engine.lshift(bin, bytes));
     },
 
     rshift (num : Integer, numBytes : JsNumber) : Integer {
-        
-        let bytes = asIntN(numBytes);
-
-        if(num.maxBitSize === bytes)
-            return num; // Preserve C undefined behavior
-        
-        while(bytes > num.maxBitSize) bytes -= num.maxBitSize;
-
+        const bytes = shiftCount(num, numBytes);
         return this._executeForSingleOperand(num, bin => this.engine.rshift(bin, bytes));
     },
 
     urshift (num : Integer, numBytes : JsNumber) : Integer {
-
-        let bytes = asIntN(numBytes);
-
-        if(num.maxBitSize === bytes)
-            return num; // Preserve C undefined behavior
-        
-        while(bytes > num.maxBitSize) bytes -= num.maxBitSize;
-
+        const bytes = shiftCount(num, numBytes);
         return this._executeForSingleOperand(num, bin => this.engine.urshift(bin, bytes));
     },
 
@@ -347,6 +326,16 @@ function nextPowOfTwo(num: number) : number {
 }
 
 // Promotes both numbers to the same size using the size of the bigger one
+/**
+ * The shift count as x86 and JavaScript use it: only its low bits, so it is between 0 and the number's size - 1.
+ * Shifting by a negative count, or by the number's size or more, is undefined behavior in C:
+ * 1<<-1 is 1<<31 and 1<<32 is 1<<0 for a 32-bit number.
+ */
+function shiftCount(num: Integer, count: JsNumber) : number {
+    const size = BigInt(num.maxBitSize);
+    return Number(((BigInt(count) % size) + size) % size);
+}
+
 function equalizeSize(n1: Integer, n2: Integer) : [Integer, Integer] {
     if(n1.maxBitSize === n2.maxBitSize)
     {

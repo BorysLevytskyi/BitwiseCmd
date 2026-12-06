@@ -10,7 +10,7 @@ import { parser, BitwiseOperation } from "./expression";
 //   arithmetic is not wrapped, while BitwiseCmd keeps the same 32 bits as a signed number;
 // - write division as `(a / b | 0)`, so JavaScript truncates toward zero as BitwiseCmd does;
 // - keep products small enough for JavaScript to compute them exactly;
-// - only use literals within the 32-bit range, and shift counts that are not negative.
+// - only use literals within the 32-bit range.
 
 const GOD_EXPRESSIONS: Record<string, string> = {
 
