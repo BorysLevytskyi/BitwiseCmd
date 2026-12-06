@@ -1,12 +1,14 @@
 import Operand from './Operand';
-import Operator from './Operator'
 import ListOfNumbers from './ListOfNumbers';
 import BitwiseOperation from './BitwiseOperation';
-import type { Expression, ExpressionElement } from './expression-interfaces';
+import type { ExpressionNode } from './ExpressionNode';
+import { BinaryNode, UnaryNode } from './ExpressionNode';
+import type { Expression } from './expression-interfaces';
 import { numberParser } from './numberParser';
 
 export { default as Operand } from './Operand';
-export { default as Operator } from './Operator';
+export { BinaryNode, UnaryNode } from './ExpressionNode';
+export type { ExpressionNode } from './ExpressionNode';
 export { default as ListOfNumbers } from './ListOfNumbers';
 export { default as BitwiseOperation } from './BitwiseOperation';
 
@@ -76,40 +78,41 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
 
     create (input: string) : Expression {
         let m : RegExpExecArray | null;
-        const operands : ExpressionElement[] = [];
         const normalizedString = this.normalizeString(input);
 
         this.regex.lastIndex = 0;
 
+        // Operators are applied left-to-right, so each operator takes everything before it as its left operand.
+        let root : ExpressionNode | null = null;
+
         while ((m = this.regex.exec(normalizedString)) !== null) {
-            operands.push(this.parseMatch(m));
+            const [match, operator, num] = m;
+
+            if (num === undefined)
+                throw new Error(`Can't parse operand in "${match}"`);
+
+            const operand = num.startsWith('~')
+                ? new UnaryNode('~', parseScalarValue(num.substring(1)))
+                : parseScalarValue(num);
+
+            if (root === null) {
+                if (operator !== undefined)
+                    throw new Error(`Operator ${operator} is missing its left operand`);
+
+                root = operand;
+            }
+            else {
+                if (operator === undefined)
+                    throw new Error(`Operator is missing before ${num}`);
+
+                root = new BinaryNode(root, operator, operand);
+            }
         }
-                
-        return new BitwiseOperation(normalizedString, operands)
-    };
 
-    parseMatch (m:RegExpExecArray): ExpressionElement {
+        if (root === null)
+            throw new Error(`Can't parse expression: ${input}`);
 
-        const operator = m[1],
-            num = m[2];
-
-        if (num === undefined)
-            throw new Error(`Can't parse operand in "${m[0]}"`);
-
-        let parsed = null;
-
-        if(num.indexOf('~') === 0) {
-            parsed = new Operator(parseScalarValue(num.substring(1)), '~');
-        }
-        else {
-            parsed = parseScalarValue(num);
-        }
-
-        if(operator === undefined || operator === null) {
-            return parsed;
-        } else {
-            return new Operator(parsed, operator);
-        }
+        return new BitwiseOperation(normalizedString, root);
     };
 
     normalizeString (input : string): string {

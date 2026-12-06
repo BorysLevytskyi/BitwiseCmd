@@ -3,8 +3,9 @@ import formatter from '../../core/formatter';
 import type { FlipBitEventArg as BitClickedEventArg } from '../../core/components/BinaryString';
 import BinaryStringView from '../../core/components/BinaryString';
 import BitwiseResultViewModel from './BitwiseResultViewModel';
-import type { Expression, ExpressionElement } from '../expression-interfaces';
-import type { Operator, Operand} from '../expression';
+import type { ExpressionRowModel } from './BitwiseResultViewModel';
+import type { Expression } from '../expression-interfaces';
+import type { Operand } from '../expression';
 import { ListOfNumbers } from '../expression';
 import calc from '../../core/calc';
 import type { Integer } from '../../core/Integer';
@@ -49,9 +50,9 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     const maxAnnotatedSize = annotateTypes ? Math.max(...model.items.map(i => i.maxBitSize)) : 0;
     const finalMaxBits = Math.max(model.maxNumberOfBits, maxSeenNumberOfBits, maxAnnotatedSize);
 
-    function changeOperand(childIndex: number, operand: Operand) {
-        loglevel.debug("changeOperand()", childIndex);
-        setCurrent(c => c.withOperand(childIndex, operand));
+    function changeOperand(operandIndex: number, operand: Operand) {
+        loglevel.debug("changeOperand()", operandIndex);
+        setCurrent(c => c.withOperand(operandIndex, operand));
     }
 
     let css = "expression";
@@ -62,45 +63,40 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     return <table className={css}>
             <tbody>
                 {model.items.map((itm, i) => {
-                    const { childIndex } = itm;
+                    const { operandIndex } = itm;
                     return <ExpressionElementTableRow
                         key={i}
-                        sign={itm.sign}
-                        css={itm.css}
-                        allowFlipBits={itm.allowFlipBits}
+                        row={itm}
                         allowSignChange={allowSignChange}
-                        expressionItem={itm.expressionElement}
-                        originalItem={originalItems[i]?.expressionElement}
+                        originalRow={originalItems[i]}
                         emphasizeBytes={emphasizeBytes}
                         maxNumberOfBits={finalMaxBits}
                         annotateTypes={annotateTypes}
-                        onChange={childIndex === undefined ? undefined : operand => changeOperand(childIndex, operand)} />;
+                        onChange={operandIndex === undefined ? undefined : operand => changeOperand(operandIndex, operand)} />;
                 })}
             </tbody>
         </table>;
 }
 
 type ExpressionElementRowProps = {
-    sign: string,
-    css: string,
+    row: ExpressionRowModel,
     maxNumberOfBits: number,
     emphasizeBytes: boolean,
-    allowFlipBits: boolean,
     allowSignChange: boolean,
-    expressionItem: ExpressionElement,
     /** How this row looked before any edits; undo returns to it. */
-    originalItem: ExpressionElement | undefined,
+    originalRow: ExpressionRowModel | undefined,
     /** Replaces the operand this row shows. Not set for rows that can't be edited (results). */
     onChange: ((operand: Operand) => void) | undefined,
     annotateTypes: boolean
 };
 
 function ExpressionElementTableRow(props: ExpressionElementRowProps) {
-    const { sign, css, maxNumberOfBits, emphasizeBytes, allowFlipBits, allowSignChange, expressionItem, originalItem, annotateTypes, onChange } = props;
+    const { row, maxNumberOfBits, emphasizeBytes, allowSignChange, originalRow, annotateTypes, onChange } = props;
+    const { sign, css, allowFlipBits, prefix } = row;
 
     // The operand this row shows and edits, and the same operand before any edits (for undo).
-    const scalar = expressionItem.getUnderlyingOperand();
-    const original = originalItem?.getUnderlyingOperand();
+    const scalar = row.operand;
+    const original = originalRow?.operand;
 
     function changeValue(newValue: Integer) {
         onChange?.(scalar.withValue(newValue));
@@ -131,25 +127,16 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
     }
 
     function getLabel(): string {
-
-        // For expressions like |~2
-        // TODO: find a better way...
-        if (expressionItem.isOperator) {
-            const ex = expressionItem as Operator;
-            return ex.operator + getLabelString(ex.getUnderlyingOperand());
-        }
-
-        return getLabelString(expressionItem.getUnderlyingOperand());
+        return prefix + getLabelString(scalar);
     }
 
     function getAlternative() {
+        const v = row.value;
 
-        if (expressionItem.isOperator) {
-            const res = expressionItem.evaluate();
-            return formatter.numberToString(res.value, res.base);
-        }
+        // A row like "|~2" shows the value of ~2 in the base it was typed in.
+        if (prefix.length > 0)
+            return formatter.numberToString(v.value, v.base);
 
-        const v = expressionItem.evaluate();
         const altBase = formatter.getAlternativeBase(v.base);
         return formatter.numberToString(v.value, altBase);
     }
@@ -175,7 +162,7 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
 
     function getInfo() {
 
-        const op = expressionItem.getUnderlyingOperand();
+        const op = scalar;
 
         const children = [];
         let title = `BitwiseCmd treats this number as ${op.value.maxBitSize}-bit integer`;
@@ -200,7 +187,7 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
         return <React.Fragment>{children}</React.Fragment>
     }
 
-    const result = expressionItem.evaluate();
+    const result = row.value;
     const bin = formatter.numberToString(result.value, 'bin', maxNumberOfBits);
     const signBitIndex = result.value.signed && bin.length >= result.value.maxBitSize ? bin.length - result.value.maxBitSize : -1;
     const valueSize = calc.numberOfBitsDisplayed(result.value);

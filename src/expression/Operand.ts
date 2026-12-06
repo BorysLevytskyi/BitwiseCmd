@@ -1,4 +1,3 @@
-import type { ExpressionElement } from './expression-interfaces';
 import type { NumberBase } from '../core/formatter';
 import { INT64_MAX_VALUE, INT64_MIN_VALUE, UINT64_MAX_VALUE } from '../core/const';
 import type { Integer, JsNumber} from '../core/Integer';
@@ -8,10 +7,9 @@ import { isInteger, asInteger } from '../core/Integer';
  * A scalar numeric value. Immutable: `withValue()` and `withLabel()` return a new operand,
  * so a parsed expression always keeps the numbers the user typed.
  */
-export default class Operand implements ExpressionElement {
+export default class Operand {
     readonly value: Integer;
     readonly base: NumberBase;
-    readonly isOperator = false;
     /** Set to "converted" when the value was converted to the type of another operand. */
     readonly label: string;
 
@@ -36,14 +34,6 @@ export default class Operand implements ExpressionElement {
 
     evaluate() : Operand {
         return this;
-    }
-
-    getUnderlyingOperand() : Operand  {
-        return this;
-    }
-
-    withUnderlyingOperand(operand : Operand) : Operand {
-        return operand;
     }
 
     toString(): string {

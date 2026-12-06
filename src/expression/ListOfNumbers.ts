@@ -10,8 +10,8 @@ export default class ListOfNumbers implements Expression {
         this.children = numbers;
     }
 
-    withOperand(childIndex: number, operand: Operand): ListOfNumbers {
-        return new ListOfNumbers(this.expressionString, this.children.map((c, i) => i === childIndex ? operand : c));
+    withOperand(operandIndex: number, operand: Operand): ListOfNumbers {
+        return new ListOfNumbers(this.expressionString, this.children.map((c, i) => i === operandIndex ? operand : c));
     }
 
     toString() {
