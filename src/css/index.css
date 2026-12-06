@@ -86,12 +86,12 @@ button {
     background: transparent;
 }
 
+/* Flex centers the prompt and the gear on the input, whatever the theme's font size */
+.expressionInput-container { display: flex; align-items: center; }
+
 .input-p {
-    display: inline;
     z-index: 101;
     position: absolute;
-    margin-right: -10px;
-    margin-top: 3px;
     opacity: 0.5;
 }
 

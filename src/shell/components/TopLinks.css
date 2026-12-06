@@ -9,4 +9,7 @@
     margin: 0;
 
     & :is(a, button) { display: inline-block; padding: 5px 10px; }
+
+    /* Buttons don't inherit the page font, so donate would look smaller than the links */
+    & button { font: inherit; }
 }
