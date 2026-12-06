@@ -6,7 +6,7 @@ import { DEFAULT_OPERATOR_ORDER, isOperatorOrder } from '../expression/operatorO
 
 export const APP_VERSION = 12;
 
-export const UI_THEMES = ['dark', 'light', 'midnight', 'graphite', 'bladerunner'] as const;
+export const UI_THEMES = ['dark', 'light', 'midnight', 'graphite', 'oceanic', 'spectrum', 'pastel', 'bladerunner'] as const;
 export type UiTheme = typeof UI_THEMES[number];
 const DEFAULT_THEME: UiTheme = 'dark';
 

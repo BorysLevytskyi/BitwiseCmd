@@ -19,6 +19,8 @@ const changelog: ChangelogEntry[] = [
                 A part in brackets is shown as one row with its value. Click it to show or hide the steps that compute it.</li>
             <li>Operators can now be applied by C precedence: turn on <strong>C Operator Precedence</strong> in <CommandLink text="settings" />. By default they are still applied left to right.
                 For example, <code><CommandLink text="1 | 2 & 3" /></code> is <code>(1|2)&amp;3</code> left to right, and <code>1|(2&amp;3)</code> with C precedence.</li>
+            <li>Three new colorful themes, with numbers, operators, hex values and groups each in their own color:
+                the dark <CommandLink text="oceanic" /> and <CommandLink text="spectrum" />, and the light <CommandLink text="pastel" />.</li>
         </ul>
     },
     {

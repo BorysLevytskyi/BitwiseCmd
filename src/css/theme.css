@@ -23,6 +23,8 @@
     & .prefix { color: var(--prefix-color); }
     & .other { color: var(--other-color); }
     & .expression { color: var(--expression-color); }
+    & .expression .sign { color: var(--sign-color, inherit); }
+    & .expression .one { color: var(--one-color, inherit); }
     & .accent-background { background-color: var(--accent-background, transparent); }
 
     & .hashLink,

@@ -43,6 +43,11 @@ describe('shell commands', () => {
 
         run('iron');
         expect(appState.uiTheme).toBe('graphite');
+
+        for (const theme of ['oceanic', 'spectrum', 'pastel']) {
+            run(theme);
+            expect(appState.uiTheme).toBe(theme);
+        }
     });
 
     it('toggles settings', () => {

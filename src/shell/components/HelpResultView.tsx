@@ -31,7 +31,10 @@ function HelpResultView() {
                         <li><code><CommandLink text="light" /></code> — set the Light color theme</li>
                         <li><code><CommandLink text="dark" /></code> — set the Dark color theme</li>
                         <li><code><CommandLink text="midnight" /></code> — set the Midnight color theme</li>
-                        <li><code><CommandLink text="graphite" /></code> — set the Graphite color theme</li>                        
+                        <li><code><CommandLink text="graphite" /></code> — set the Graphite color theme</li>
+                        <li><code><CommandLink text="oceanic" /></code> — set the Oceanic color theme</li>
+                        <li><code><CommandLink text="spectrum" /></code> — set the Spectrum color theme</li>
+                        <li><code><CommandLink text="pastel" /></code> — set the Pastel color theme</li>
                     </ul>
                 </div>
                 <div className="section">

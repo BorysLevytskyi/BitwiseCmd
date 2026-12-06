@@ -5,7 +5,7 @@ Scope
 
 Theme Styling Policy
 - Theme CSS lives only in `src/css/`:
-  - `theme-<name>.css` — one per theme (`.light`, `.dark`, `.midnight`, `.graphite`, `.bladerunner`): defines the theme's CSS variables on `.app-root.<name>`, plus any effects unique to that theme.
+  - `theme-<name>.css` — one per theme (`.light`, `.dark`, `.midnight`, `.graphite`, `.oceanic`, `.spectrum`, `.pastel`, `.bladerunner`): defines the theme's CSS variables on `.app-root.<name>`, plus any effects unique to that theme.
   - `theme.css` — shared rules that apply those variables to the UI (`.app-root .component { color: var(--...) }`).
   - `index.css` — imports the theme files, plus global element styles, layout and utilities.
 - Do NOT place theme-specific rules in component-scoped stylesheets (e.g., files under `src/shell/components/*.css`). Component CSS must remain theme-agnostic.
@@ -32,7 +32,7 @@ Examples
 - Avoid: `src/shell/components/TopLinks.css` — `.bladerunner .top-links button { ... }`
 
 Testing
-- After changing styles, verify all themes (Light/Dark/Midnight/Graphite/Bladerunner) render legibly, at desktop and phone widths, and that component CSS contains no theme-specific selectors.
+- After changing styles, verify all themes (Light/Dark/Midnight/Graphite/Oceanic/Spectrum/Pastel/Bladerunner) render legibly, at desktop and phone widths, and that component CSS contains no theme-specific selectors.
 
 
 E2E Tests
