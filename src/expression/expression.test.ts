@@ -1,4 +1,4 @@
-import { parser, ListOfNumbers, BitwiseOperation, Operand, Operator } from "./expression";
+import { parser, ListOfNumbers, BitwiseOperation, Operand, BinaryNode, UnaryNode } from "./expression";
 import { random } from "../core/utils";
 import { INT32_MAX_VALUE } from "../core/const";
 
@@ -36,73 +36,44 @@ describe("expression parser", () => {
         expect(actual).toBeInstanceOf(ListOfNumbers);
 
         const expr = actual as ListOfNumbers;
-        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('305419896');
-        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('2863311360');
+        expect(expr.children[0]?.value.toString()).toBe('305419896');
+        expect(expr.children[1]?.value.toString()).toBe('2863311360');
     })
 
-    it("parses addition operation", () => {
-        const expr = parser.parse("23 + 34") as BitwiseOperation;
-        expect(expr.children.length).toBe(2);
-        
-        expect(expr.children[1]).toBeInstanceOf(Operator);
-        expect((expr.children[1] as Operator).operator).toBe("+");
-        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
+    it.each([["23 + 34", "+"], ["23 * 34", "*"], ["23 / 34", "/"], ["23 - 34", "-"]])("parses %s", (input, operator) => {
+        const expr = parser.parse(input) as BitwiseOperation;
+
+        const root = expr.root as BinaryNode;
+        expect(root).toBeInstanceOf(BinaryNode);
+        expect(root.operator).toBe(operator);
+        expect(root.left).toBeInstanceOf(Operand);
+        expect(root.right).toBeInstanceOf(Operand);
+        expect(expr.operands.map(o => o.value.toString())).toEqual(['23', '34']);
     });
 
-    it("parses multiplication operation", () => {
-        const expr = parser.parse("23 * 34") as BitwiseOperation;
-        expect(expr.children.length).toBe(2);
+    it("applies operators left-to-right", () => {
+        const expr = parser.parse("1|2&3^4") as BitwiseOperation;
 
-        expect(expr.children[1]).toBeInstanceOf(Operator);
-        expect((expr.children[1] as Operator).operator).toBe("*");
-        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
+        expect(expr.toString()).toBe("((1|2)&3)^4");
+        expect(expr.evaluate().value.toString()).toBe("7");
     });
 
-    it("parses division operation", () => {
-        const expr = parser.parse("23 / 34") as BitwiseOperation;
-        expect(expr.children.length).toBe(2);
+    it("parses ~ as an operator applied to the number after it", () => {
+        const expr = parser.parse("~1|~2") as BitwiseOperation;
 
-        expect(expr.children[1]).toBeInstanceOf(Operator);
-        expect((expr.children[1] as Operator).operator).toBe("/");
-        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
+        const root = expr.root as BinaryNode;
+        expect(root.left).toBeInstanceOf(UnaryNode);
+        expect(root.right).toBeInstanceOf(UnaryNode);
+        expect(expr.toString()).toBe("~1|~2");
+        expect(expr.operands.map(o => o.value.toString())).toEqual(['1', '2']);
     });
 
-    it("parses subtraction operation", () => {
-        const expr = parser.parse("23 - 34") as BitwiseOperation;
-        expect(expr.children.length).toBe(2);
-
-        expect(expr.children[1]).toBeInstanceOf(Operator);
-        expect((expr.children[1] as Operator).operator).toBe("-");
-        expect(expr.children[0]?.getUnderlyingOperand().value.toString()).toBe('23');
-        expect(expr.children[1]?.getUnderlyingOperand().value.toString()).toBe('34')
+    it("rejects an operator without a left operand", () => {
+        expect(() => parser.parse("|1")).toThrow("Operator | is missing its left operand");
     });
 
-    it("pares multiple operand expression", () => {       
-        const result = parser.parse("1^2") as BitwiseOperation;
-        expect(result.children.length).toBe(2);
-
-        const first = result.children[0];
-        const second = result.children[1];
-
-        expect(first).toBeInstanceOf(Operand);
-
-        expect((first as Operand).value.toString()).toBe("1");
-
-        expect(second).toBeInstanceOf(Operator);
-        const secondOp = second as Operator;
-        expect(secondOp.operator).toBe("^");
-
-        expect(secondOp.operand).toBeInstanceOf(Operand);
-        const childOp = secondOp.operand as Operand;
-        expect(childOp.value.toString()).toBe('2');
-    });
-
-    it("bug", () => {       
-        const result = parser.parse("1|~2") as BitwiseOperation;
-        expect(result.children.length).toBe(2);
+    it("rejects operands without an operator between them", () => {
+        expect(() => parser.parse("1~2")).toThrow("Operator is missing before ~2");
     });
 
     it("bug2", () => {
@@ -114,23 +85,23 @@ describe("expression parser", () => {
 describe("multiplication", () => {
     it("evaluates simple products", () => {
         const expr = parser.parse("2*3") as BitwiseOperation;
-        const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand);
+        const res = expr.evaluate();
         expect(res.value.toString()).toBe('6');
 
         const expr2 = parser.parse("-2*3") as BitwiseOperation;
-        const res2 = (expr2.children[1] as Operator).evaluate(expr2.children[0] as Operand);
+        const res2 = expr2.evaluate();
         expect(res2.value.toString()).toBe('-6');
     });
 
     it("wraps on 32-bit overflow", () => {
         const expr = parser.parse("2147483647*2") as BitwiseOperation;
-        const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand);
+        const res = expr.evaluate();
         expect(res.value.toString()).toBe('-2');
     });
 
     it("wraps on 64-bit overflow", () => {
         const expr = parser.parse("9223372036854775807l*2l") as BitwiseOperation;
-        const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand);
+        const res = expr.evaluate();
         expect(res.value.toString()).toBe('-2');
     });
 });
@@ -138,15 +109,15 @@ describe("multiplication", () => {
 describe("division", () => {
     it("evaluates simple quotients with truncation", () => {
         const expr1 = parser.parse("7/2") as BitwiseOperation; // -> 3
-        const res1 = (expr1.children[1] as Operator).evaluate(expr1.children[0] as Operand);
+        const res1 = expr1.evaluate();
         expect(res1.value.toString()).toBe('3');
 
         const expr2 = parser.parse("-7/2") as BitwiseOperation; // -> -3
-        const res2 = (expr2.children[1] as Operator).evaluate(expr2.children[0] as Operand);
+        const res2 = expr2.evaluate();
         expect(res2.value.toString()).toBe('-3');
 
         const expr3 = parser.parse("1/2") as BitwiseOperation; // -> 0
-        const res3 = (expr3.children[1] as Operator).evaluate(expr3.children[0] as Operand);
+        const res3 = expr3.evaluate();
         expect(res3.value.toString()).toBe('0');
     });
 
@@ -154,13 +125,13 @@ describe("division", () => {
         // Parser promotes -2147483648 to 64-bit (abs value exceeds INT32_MAX),
         // so the result is a positive 64-bit 2147483648.
         const expr = parser.parse("-2147483648/-1") as BitwiseOperation;
-        const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand);
+        const res = expr.evaluate();
         expect(res.value.toString()).toBe('2147483648');
     });
 
     it("64-bit division", () => {
         const expr = parser.parse("9223372036854775807l/2l") as BitwiseOperation;
-        const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand);
+        const res = expr.evaluate();
         expect(res.value.toString()).toBe('4611686018427387903');
     });
 });
@@ -202,7 +173,7 @@ describe("comparison with nodejs engine", () => {
                 const expectedNum = ((BigInt(op1) * BigInt(op2)) % modulo + modulo) % modulo;
                 const expectedSigned = expectedNum >= (BigInt(1) << BigInt(31)) ? expectedNum - modulo : expectedNum;
                 const expr = parser.parse(input) as BitwiseOperation;
-                const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand).value.toString();
+                const res = expr.evaluate().value.toString();
                 expect(res).toBe(expectedSigned.toString());
             } else if (sign === "/") {
                 const denom = op2 === 0 ? 1 : op2;
@@ -211,7 +182,7 @@ describe("comparison with nodejs engine", () => {
                 const expectedNum = ((q % modulo) + modulo) % modulo;
                 const expectedSigned = expectedNum >= (BigInt(1) << BigInt(31)) ? expectedNum - modulo : expectedNum;
                 const expr = parser.parse(op1.toString() + '/' + denom.toString()) as BitwiseOperation;
-                const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand).value.toString();
+                const res = expr.evaluate().value.toString();
                 expect(res).toBe(expectedSigned.toString());
             } else if (sign === "-") {
                 const diff = BigInt(op1) - BigInt(op2);
@@ -219,7 +190,7 @@ describe("comparison with nodejs engine", () => {
                 const expectedNum = ((diff % modulo) + modulo) % modulo;
                 const expectedSigned = expectedNum >= (BigInt(1) << BigInt(31)) ? expectedNum - modulo : expectedNum;
                 const expr = parser.parse(input) as BitwiseOperation;
-                const res = (expr.children[1] as Operator).evaluate(expr.children[0] as Operand).value.toString();
+                const res = expr.evaluate().value.toString();
                 expect(res).toBe(expectedSigned.toString());
             } else if (sign === ">>>") {
                 // JS converts the result of >>> to unsigned. BitwiseCmd keeps it a signed 32-bit
@@ -247,12 +218,11 @@ describe("comparison with nodejs engine", () => {
             try
             {
                 const expr = parser.parse(actualInput) as BitwiseOperation;
-                const bo = (expr.children[0] as Operator);
-                const res = bo.evaluate();
+                const res = expr.evaluate();
                 actual = res.value.toString();
 
                 if(actual !== expected) {
-                    const uop = bo.getUnderlyingOperand();
+                    const uop = expr.operands[0]!;
                     console.log(`Expected:${expectedInput}\nActual:${actualInput}\n${uop.value} ${uop.value.maxBitSize}\n${res.value} ${typeof res.value} ${res.value.maxBitSize}`)
                 }
             }
@@ -295,15 +265,12 @@ describe("comparison with nodejs engine", () => {
         {
             const expr = parser.parse(actualInput) as BitwiseOperation;
 
-            const op1 = expr.children[0] as Operand;
-            const op2 = expr.children[1] as Operator;
-
-            actual = op2.evaluate(op1).value.toString();
+            actual = expr.evaluate().value.toString();
             const equals = actual === expected;
 
             if(!equals)
             {
-                console.log(`Expected:${expectedInput}\n$Actual:${actualInput}\nop1:${typeof op1.value}\nop2:${typeof op2.getUnderlyingOperand().value}`);
+                console.log(`Expected:${expectedInput}\nActual:${actualInput}\noperand sizes:${expr.operands.map(o => o.value.maxBitSize).join(',')}`);
             }
         }
         catch(err) 

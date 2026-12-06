@@ -1,17 +1,33 @@
 import type Operand from "./Operand";
-import type { Expression, ExpressionElement } from "./expression-interfaces";
+import type { Expression } from "./expression-interfaces";
+import type { ExpressionNode } from "./ExpressionNode";
+import { operandsOf, replaceOperand } from "./ExpressionNode";
 
+/** An expression with operators, held as a tree. */
 export default class BitwiseOperation implements Expression {
 
     readonly expressionString: string;
-    readonly children: readonly ExpressionElement[];
+    readonly root: ExpressionNode;
 
-    constructor(expressionString: string, children: readonly ExpressionElement[]) {
+    constructor(expressionString: string, root: ExpressionNode) {
         this.expressionString = expressionString;
-        this.children = children;
+        this.root = root;
     }
 
-    withOperand(childIndex: number, operand: Operand): BitwiseOperation {
-        return new BitwiseOperation(this.expressionString, this.children.map((c, i) => i === childIndex ? c.withUnderlyingOperand(operand) : c));
+    /** The numbers the user typed, in the order they are written. */
+    get operands(): Operand[] {
+        return operandsOf(this.root);
+    }
+
+    evaluate(): Operand {
+        return this.root.evaluate();
+    }
+
+    withOperand(operandIndex: number, operand: Operand): BitwiseOperation {
+        return new BitwiseOperation(this.expressionString, replaceOperand(this.root, operandIndex, operand));
+    }
+
+    toString(): string {
+        return this.root.toString();
     }
 }
