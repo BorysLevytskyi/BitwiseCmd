@@ -227,6 +227,25 @@ describe('calc.lshift', () => {
 
         expect(() => calc.or(Integer.unsigned(1123123, 32), new Integer(-1))).toThrowError('This operation cannot be applied to signed and unsigned operands of the same size')
     });
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/72
+    it('gives an unsigned result for unsigned operands', () => {
+        const or = calc.or(Integer.unsigned(0xd500, 16), Integer.unsigned(0x0027, 16));
+        expect(or.value).toBe(BigInt(0xd527));
+        expect(or.signed).toBe(false);
+        expect(or.maxBitSize).toBe(16);
+
+        expect(calc.add(Integer.unsigned(200, 8), Integer.unsigned(50, 8)).value).toBe(BigInt(250));
+        expect(calc.xor(Integer.unsigned(0xf0, 8), Integer.unsigned(0x0f, 8)).value).toBe(BigInt(255));
+        expect(calc.and(Integer.unsigned(4294967295, 32), Integer.unsigned(4294967294, 32)).value).toBe(BigInt(4294967294));
+        expect(calc.sub(Integer.unsigned(5, 8), Integer.unsigned(10, 8)).value).toBe(BigInt(251)); // wraps around as in C
+    });
+
+    it('still gives a negative result for signed operands with the highest bit set', () => {
+        const r = calc.add(Integer.signed(100, 8), Integer.signed(100, 8));
+        expect(r.value).toBe(BigInt(-56));
+        expect(r.signed).toBe(true);
+    });
 });
 
 describe('preserves C compiler behvaior', () => {

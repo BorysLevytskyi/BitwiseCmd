@@ -21,6 +21,9 @@ const changelog: ChangelogEntry[] = [
                 For example, <code><CommandLink text="1 | 2 & 3" /></code> is <code>(1|2)&amp;3</code> left to right, and <code>1|(2&amp;3)</code> with C precedence.</li>
             <li>Three new colorful themes, with numbers, operators, hex values and groups each in their own color:
                 the dark <CommandLink text="oceanic" /> and <CommandLink text="spectrum" />, and the light <CommandLink text="pastel" />.</li>
+            <li>Fixed bugs:
+                subtracting zero no longer fails with an error: <code><CommandLink text="30 - 0" /></code> (<a href="https://github.com/BorysLevytskyi/BitwiseCmd/issues/107">#107</a>);
+                an operation on two unsigned numbers now gives an unsigned result instead of a negative one: <code><CommandLink text="0xd500us | 0x27us" /></code> (<a href="https://github.com/BorysLevytskyi/BitwiseCmd/issues/72">#72</a>).</li>
         </ul>
     },
     {
