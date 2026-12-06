@@ -120,26 +120,36 @@ button {
 
 /* Tells how the operators of a result were grouped, shown among the result's actions when the operator order changes the result */
 .operator-order-info {
-    font-family: system-ui, sans-serif;
-    font-size: 0.9em;
-
     /* Same strength as the other actions next to it. */
     &.tooltip-holder .tooltip-icon { opacity: 1; }
-    & .tooltip { white-space: normal; }
+    &.tooltip-holder .tooltip { white-space: normal; font-size: 0.8em; }
 }
 
 .hashLink {
     text-decoration: none;
+    /* The same size for every action icon, whether it sits in a link, a button (which doesn't inherit the font) or a tooltip.
+       Not the plain monospace font of the row, which browsers shrink. */
+    font: inherit;
+    font-family: system-ui, sans-serif;
     margin-left: 8px;
     margin-right: 0;
     padding: 0;
     visibility: hidden;
 
-    & .icon { margin: 0; }
+    /* Each icon sits in a box of the same size, centered on the row */
+    &:is(a, button),
+    & .tooltip-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        vertical-align: middle;
+    }
+
+    /* Glyphs differ in width; a fixed width keeps the gaps between the icons even */
+    & svg.svg-inline--fa { width: 1.25em; margin: 0; vertical-align: 0; }
+
     &:hover { text-decoration: underline; background: none; }
 }
-
-a.hashLink { font-size: 1.1em; }
 
 .expression {
     font-size: 1.7em;

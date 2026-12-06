@@ -23,7 +23,6 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
         const [copied, setCopied] = useState(false);
         // Where the view shown in this result puts its own actions.
         const [actions, setActions] = useState<HTMLElement | null>(null);
-        const copiedText = copied ? 'copied' : '';
 
         async function copyLink() {
             try {
@@ -45,7 +44,7 @@ const DisplayResultView: React.FunctionComponent<DisplayResultProps> = (props) =
                                     <a className="hashLink" title="Copy link for this expression" onClick={async () => {return await copyLink()}} href={link}>
                                         <FontAwesomeIcon className="icon" icon={copied ? faCheck : faLink} size="xs" />
                                     </a>
-                                    <span className='soft hashLink'>{copiedText}</span>
+                                    {copied ? <span className='soft hashLink'>copied</span> : null}
                                     <button className="hashLink" title="Remove this result" onClick={() => appState.removeResult(props.resultIndex)}>
                                         <FontAwesomeIcon className="icon" icon={faTrashAlt} size="xs" />
                                     </button>
