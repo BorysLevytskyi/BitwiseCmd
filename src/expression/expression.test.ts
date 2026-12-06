@@ -334,3 +334,20 @@ describe("comparison with nodejs engine", () => {
         expect(actual).toBe(expected);
     }
 });
+
+// Known bugs: these tests expect the right results and fail until the bugs are fixed.
+// `it.fails` passes while the test fails; once a bug is fixed, turn its test into a normal `it`.
+describe("known bugs", () => {
+
+    const evaluate = (input: string) => (parser.parse(input) as BitwiseOperation).evaluate().value.toString();
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/107
+    it.fails("#107 subtracts zero: 30-0 => 30", () => {
+        expect(evaluate("30-0")).toBe("30");
+    });
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/108
+    it.fails("#108 shifts by a negative count as JavaScript does: 1<<-1 => -2147483648", () => {
+        expect(evaluate("1<<-1")).toBe(String(1 << -1));
+    });
+});

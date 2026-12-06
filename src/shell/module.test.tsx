@@ -57,6 +57,17 @@ describe('shell commands', () => {
         expect(appState.annotateTypes).toBe(false);
     });
 
+    it('-precedence:on and -precedence:off choose the operator order', () => {
+        const { appState, run } = setup();
+        expect(appState.operatorOrder).toBe('left-to-right');
+
+        expect(run('-precedence:on')).toBeUndefined();
+        expect(appState.operatorOrder).toBe('c');
+
+        run('-precedence:off');
+        expect(appState.operatorOrder).toBe('left-to-right');
+    });
+
     it('-debug toggles debug mode and reports it', () => {
         const { appState, run } = setup();
 

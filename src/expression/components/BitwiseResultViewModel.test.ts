@@ -45,6 +45,20 @@ function groupRows(expr: Expression): string[] {
     });
 }
 
+describe('rows of expressions grouped by C precedence', () => {
+    // Operators that bind tighter than the one before them form a group, as if they were in brackets.
+    it.each([
+        ['2+3*4', ['2 #0', '+(3*4) = 12 {g1}', '  3 #1', '  *4 #2', '=14']],
+        ['1|2&3^4', ['1 #0', '|((2&3)^4) = 6 {g1}', '  2 #1', '  &3 #2', '  =2', '  ^4 #3', '=7']],
+        ['8&12|1<<4', ['8 #0', '&12 #1', '=8', '|(1<<4) = 16 {g1}', '  1 #2', '  <<416', '=24']],
+        ['1<<2+3|1', ['1 #0', '<<(2+3) = 5 {g1}', '  2 #1', '  +3 #2', '=32', '|1 #3', '=33']],
+        // A group the user wrote on the left is shown in line; one made by precedence on the right is a group.
+        ['(1+2)*3+4*5', ['1 #0', '+2 #1', '=3', '*3 #2', '=9', '+(4*5) = 20 {g1}', '  4 #3', '  *5 #4', '=29']],
+    ])('%s', (input, expected) => {
+        expect(groupRows(parser.parse(input, { operatorOrder: 'c' })!)).toEqual(expected);
+    });
+});
+
 describe('rows of nested expressions', () => {
     it('shows a nested right operand as a group: its value first, then the steps that compute it', () => {
         // 1 | (2 & 3)

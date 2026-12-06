@@ -66,6 +66,23 @@ describe("operator order", () => {
         expect(expr.evaluate().value.toString()).toBe(cValue);
     });
 
+    it.each([
+        // [input, left to right, C precedence, C value]
+        ["-1>>>28<<4", "(-1>>>28)<<4", "(-1>>>28)<<4", "240"],
+        ["1|-1>>>28", "(1|-1)>>>28", "1|(-1>>>28)", "15"],
+        ["~(1|2)&3", "~(1|2)&3", "~(1|2)&3", "0"],
+        ["4|~(1|2)&3", "(4|~(1|2))&3", "4|(~(1|2)&3)", "4"],
+        ["5*-2+1", "(5*-2)+1", "(5*-2)+1", "-9"],
+        ["1+5*-2", "(1+5)*-2", "1+(5*-2)", "-9"],
+        ["1--2*3", "(1--2)*3", "1-(-2*3)", "7"],
+    ])("handles %s: >>>, ~ before brackets and negative numbers", (input, leftToRight, c, cValue) => {
+        expect(parse(input, 'left-to-right').toString()).toBe(leftToRight);
+
+        const expr = parse(input, 'c');
+        expect(expr.toString()).toBe(c);
+        expect(expr.evaluate().value.toString()).toBe(cValue);
+    });
+
     it("matches the JavaScript engine with brackets and C precedence", () => {
         const inputs = ["(5|3)&6^1", "1+2*(3<<1)", "(100-3)*4&0xff", "7^(3|8)&12", "~(1<<3)+1|2"];
 
