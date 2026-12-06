@@ -307,10 +307,9 @@ const calc = {
         applyTwosComplement: (bin:string):string => {
             const lastIndex = bin.lastIndexOf('1');
         
-            // If there exists no '1' concat 1 at the
-            // starting of string
+            // The two's complement of zero is zero
             if (lastIndex === -1)
-                return "1" + bin;
+                return bin;
         
             // Continue traversal backward after the position of
             // first '1'

@@ -431,7 +431,8 @@ describe("calc.engine.", () => {
         expect(calc.engine.applyTwosComplement("010")).toBe("110");
         expect(calc.engine.applyTwosComplement("110")).toBe("010"); // reverse
         expect(calc.engine.applyTwosComplement("110")).toBe("010");
-        expect(calc.engine.applyTwosComplement("0")).toBe("10");
+        expect(calc.engine.applyTwosComplement("0")).toBe("0");
+        expect(calc.engine.applyTwosComplement("0000")).toBe("0000");
         expect(calc.engine.applyTwosComplement("10101100")).toBe("01010100");
         expect(calc.engine.applyTwosComplement("01010100")).toBe("10101100"); // reverse
     });
