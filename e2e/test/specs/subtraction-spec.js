@@ -55,6 +55,15 @@ describe('subtraction: non-annotated', () => {
             { sign: '=', label: '5', bin: '00000101' }
         ]);
     });
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/107
+    it('subtracts zero', async () => {
+        await assertOperation('30-0', [
+            { label: '30', bin: '00011110' },
+            { sign: '-', label: '0', bin: '00000000' },
+            { sign: '=', label: '30', bin: '00011110' }
+        ]);
+    });
 });
 
 describe('subtraction: annotated', () => {
@@ -82,6 +91,15 @@ describe('subtraction: annotated', () => {
             { label: '2', bin: '00000000000000000000000000000010' },
             { sign: '-', label: '5', bin: '00000000000000000000000000000101' },
             { sign: '=', label: '-3', bin: '11111111111111111111111111111101' }
+        ]);
+    });
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/107
+    it('subtracts zero with 32-bit width', async () => {
+        await assertOperation('30-0', [
+            { label: '30', bin: '00000000000000000000000000011110' },
+            { sign: '-', label: '0', bin: '00000000000000000000000000000000' },
+            { sign: '=', label: '30', bin: '00000000000000000000000000011110' }
         ]);
     });
 });
