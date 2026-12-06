@@ -3,6 +3,7 @@ import BitwiseResultView from './BitwiseResultView';
 import type { ListOfNumbers } from '../expression';
 import { parser } from '../expression';
 import type { Expression } from '../expression-interfaces';
+import { ResultActionsContext } from '../../shell/components/ResultActions';
 
 function renderExpression(input: string, annotateTypes: boolean) {
     const expression = parser.parse(input) as Expression;
@@ -77,6 +78,80 @@ describe('BitwiseResultView', () => {
 
         expect(info[0]).toMatch(/16-bit\s+\(converted\)/);
         expect(info[1]).not.toContain('converted');
+    });
+});
+
+describe('BitwiseResultView groups', () => {
+    const toggle = (container: HTMLElement, label: string) => {
+        const button = Array.from(container.querySelectorAll<HTMLButtonElement>('button.group-toggle')).find(b => b.textContent === label);
+        if (button === undefined)
+            throw new Error(`No group ${label}`);
+        return button;
+    };
+
+    it('shows a group with its steps under it', () => {
+        const { container } = renderExpression('12&(5|3)', false);
+
+        expect(labels(container)).toEqual(['12', '&(5|3)', '5', '|3', '=4']);
+        expect(toggle(container, '(5|3)').getAttribute('aria-expanded')).toBe('true');
+        expect(container.querySelectorAll('td.group-rails')).toHaveLength(5);
+    });
+
+    it('hides the steps of a closed group, including the groups inside it', () => {
+        const { container } = renderExpression('(12&10)|(5^(3&6))', false);
+
+        fireEvent.click(toggle(container, '(5^(3&6))'));
+        expect(labels(container)).toEqual(['12', '&10', '=8', '|(5^(3&6))', '=15']);
+
+        fireEvent.click(toggle(container, '(5^(3&6))'));
+        fireEvent.click(toggle(container, '(3&6)'));
+        expect(labels(container)).toEqual(['12', '&10', '=8', '|(5^(3&6))', '5', '^(3&6)', '=15']);
+    });
+
+    it('updates a group when a number in it is edited', () => {
+        const { container } = renderExpression('8|(1&3)', false);
+
+        // Row 2 is "1" inside the group; its last bit turns 1 into 0.
+        const bits = bitsOfRow(container, 2);
+        fireEvent.click(bits[bits.length - 1]!);
+
+        expect(labels(container)).toEqual(['8', '|(0&3)', '0', '&3', '=8']);
+    });
+
+    it('collapses and expands all groups from the result header', () => {
+        const header = document.createElement('div');
+        document.body.appendChild(header);
+
+        const { container } = render(<ResultActionsContext.Provider value={header}>
+            <BitwiseResultView expression={parser.parse('(12&10)|(5^(3&6))') as Expression} emphasizeBytes={false} annotateTypes={false} dimExtraBits={false} />
+        </ResultActionsContext.Provider>);
+
+        const action = () => header.querySelector<HTMLButtonElement>('[data-control="toggle-groups"]')!;
+
+        expect(action().getAttribute('aria-label')).toBe('Collapse all');
+        fireEvent.click(action());
+        expect(labels(container)).toEqual(['12', '&10', '=8', '|(5^(3&6))', '=15']);
+
+        expect(action().getAttribute('aria-label')).toBe('Expand all');
+        fireEvent.click(action());
+        expect(labels(container)).toEqual(['12', '&10', '=8', '|(5^(3&6))', '5', '^(3&6)', '3', '&6', '=15']);
+
+        header.remove();
+    });
+
+    it('adds no header action without groups', () => {
+        const header = document.createElement('div');
+        render(<ResultActionsContext.Provider value={header}>
+            <BitwiseResultView expression={parser.parse('1|2') as Expression} emphasizeBytes={false} annotateTypes={false} dimExtraBits={false} />
+        </ResultActionsContext.Provider>);
+
+        expect(header.childElementCount).toBe(0);
+    });
+
+    it('has no bracket column without groups', () => {
+        const { container } = renderExpression('1|2&3', false);
+
+        expect(container.querySelector('td.group-rails')).toBeNull();
     });
 });
 

@@ -1,0 +1,44 @@
+/* Spectrum theme tokens: charcoal, cyan numbers, orange operators, green hex, magenta groups, yellow prompt */
+.app-root.spectrum {
+    --bg-color: #181a20;
+    --solid-bg-color: #181a20;
+    --text-color: #ececec;
+    --font-family: Verdana, sans-serif;
+    --header-cmd-color: #f8961e;
+    --anchor-color: #ececec;
+    --indicator-color: #4a4d5a;
+    --on-color: #ffffff;
+    --prefix-color: #90be6d;
+    --other-color: #90be6d;
+    --hashlink-color: #6b6f7d;
+    --hashlink-hover-color: #f9c74f;
+    --top-links-li-hover-bg: #22252d;
+    --error-color: #ff4d6d;
+    --btn-color: #ececec;
+    --btn-hover-bg: #22252d;
+    --btn-disabled-color: #6b6f7d;
+    --accent1-color: #f72585;
+    --accent-background: #22252d;
+    --button-border-color: #33363f;
+    --solid-border-color: #33363f;
+    --help-code-color: #f72585;
+    --input-border-color: #3a3d47;
+    --input-text-color: #ececec;
+    --expression-color: #ececec;
+    --button-hover-bg: #22252d;
+    --cur-color: #f9c74f;
+    --panel-bg-color: #1e2027;
+    --label-color: #4cc9f0;
+    --command-link-color: #f9c74f;
+    --top-links-color: #ececec;
+    --top-links-hover-color: #4cc9f0;
+    --soft-color: #a5a8b3;
+    --zero-color: #4a4d5a;
+    --placeholder-color: #6b6f7d;
+    --settings-accent-color: #f72585;
+    --sign-color: #f8961e;
+    --one-color: #ffffff;
+    --group-color: #f72585;
+    --host-part-color: #f8961e;
+    --subnet-part-color: #90be6d;
+}

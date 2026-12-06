@@ -73,10 +73,4 @@ describe('mixed operations: left-to-right evaluation', () => {
             { sign: '=', label: '7', bin: '00000111' }
         ]);
     });
-
-    it('parentheses are not supported and produce an error', async () => {
-        await MainPage.executeExpression('1+(2*3)');
-        const errors = await MainPage.getErrors();
-        await expect(errors.length).toBeGreaterThan(0);
-    });
 });

@@ -2,19 +2,27 @@ import Operand from './Operand';
 import ListOfNumbers from './ListOfNumbers';
 import BitwiseOperation from './BitwiseOperation';
 import type { ExpressionNode } from './ExpressionNode';
-import { BinaryNode, UnaryNode } from './ExpressionNode';
+import { UnaryNode } from './ExpressionNode';
 import type { Expression } from './expression-interfaces';
 import { numberParser } from './numberParser';
+import type { OperatorOrder, OperatorStep } from './operatorOrder';
+import { buildTree, DEFAULT_OPERATOR_ORDER } from './operatorOrder';
 
 export { default as Operand } from './Operand';
 export { BinaryNode, UnaryNode } from './ExpressionNode';
 export type { ExpressionNode } from './ExpressionNode';
 export { default as ListOfNumbers } from './ListOfNumbers';
 export { default as BitwiseOperation } from './BitwiseOperation';
+export type { OperatorOrder } from './operatorOrder';
+
+export type ParseOptions = {
+    /** The order in which operators are applied. Left to right by default. */
+    operatorOrder?: OperatorOrder;
+};
 
 interface IExpressionParserFactory {
     canCreate: (input: string) => boolean;
-    create: (input: string) => Expression;
+    create: (input: string, options: ParseOptions) => Expression;
 };
 
 class ExpressionParser {
@@ -29,10 +37,10 @@ class ExpressionParser {
         return this.factories.some(f => f.canCreate(trimmed));
     };
 
-    parse (input: string) : Expression | null {
+    parse (input: string, options: ParseOptions = {}) : Expression | null {
         const trimmed = input.replace(/^\s+|\s+$/, '');
         const factory = this.factories.find(f => f.canCreate(trimmed));
-        return factory ? factory.create(trimmed) : null;
+        return factory ? factory.create(trimmed, options) : null;
     };
 
     addFactory (factory: IExpressionParserFactory) {
@@ -64,11 +72,9 @@ class ListOfNumbersExpressionFactory implements IExpressionParserFactory
 
 class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
     fullRegex: RegExp;
-    regex: RegExp;
 
     constructor() {
-        this.fullRegex = /^[-,~,<,>,&,^|,*,/,-,b,x,l,s,u,a-f,0-9,+\s]+$/i;
-        this.regex = /(<<|>>|>>>|\||&|\^|\+|\*|\/|(?<!^)-)?(~?-?(?:[b,x,l,s,u,,a-f,0-9]+))/gi;
+        this.fullRegex = /^[-,~,<,>,&,^|,*,/,-,b,x,l,s,u,a-f,0-9,+()\s]+$/i;
     }
 
     canCreate (input: string) : boolean {
@@ -76,48 +82,128 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
         return this.fullRegex.test(this.normalizeString(input));
     };
 
-    create (input: string) : Expression {
-        let m : RegExpExecArray | null;
+    create (input: string, options: ParseOptions) : Expression {
         const normalizedString = this.normalizeString(input);
-
-        this.regex.lastIndex = 0;
-
-        // Operators are applied left-to-right, so each operator takes everything before it as its left operand.
-        let root : ExpressionNode | null = null;
-
-        while ((m = this.regex.exec(normalizedString)) !== null) {
-            const [match, operator, num] = m;
-
-            if (num === undefined)
-                throw new Error(`Can't parse operand in "${match}"`);
-
-            const operand = num.startsWith('~')
-                ? new UnaryNode('~', parseScalarValue(num.substring(1)))
-                : parseScalarValue(num);
-
-            if (root === null) {
-                if (operator !== undefined)
-                    throw new Error(`Operator ${operator} is missing its left operand`);
-
-                root = operand;
-            }
-            else {
-                if (operator === undefined)
-                    throw new Error(`Operator is missing before ${num}`);
-
-                root = new BinaryNode(root, operator, operand);
-            }
-        }
-
-        if (root === null)
-            throw new Error(`Can't parse expression: ${input}`);
-
+        const root = new OperationParser(normalizedString, options.operatorOrder ?? DEFAULT_OPERATOR_ORDER).parse();
         return new BitwiseOperation(normalizedString, root);
     };
 
     normalizeString (input : string): string {
         return input.replace(/\s+/g,'');
     };
+}
+
+const OPERATOR = /<<|>>>|>>|\||&|\^|\+|\*|\/|-/y;
+const NUMBER = /-?[bxlsua-f0-9]+/iy;
+
+/**
+ * Parses an operation such as `1|(2&~3)`. Operators are applied in the given order (see {@link OperatorOrder}).
+ * Brackets group a part of the expression to compute first, whatever the order.
+ *
+ *     operation := term (operator term)*
+ *     term      := "~" term | "(" operation ")" | number
+ */
+class OperationParser {
+    private readonly text: string;
+    private readonly order: OperatorOrder;
+    private pos = 0;
+
+    constructor(text: string, order: OperatorOrder) {
+        this.text = text;
+        this.order = order;
+    }
+
+    parse() : ExpressionNode {
+        const root = this.parseOperation();
+
+        if (this.pos < this.text.length) {
+            if (this.peek() === ')')
+                throw new Error(`Closing bracket at position ${this.pos + 1} has no opening bracket`);
+
+            throw new Error(`Operator is missing before ${this.text.substring(this.pos)}`);
+        }
+
+        return root;
+    }
+
+    private parseOperation() : ExpressionNode {
+        const first = this.parseTerm();
+        const steps : OperatorStep[] = [];
+
+        while (this.pos < this.text.length && this.peek() !== ')') {
+            const operator = this.match(OPERATOR);
+            if (operator === null)
+                throw new Error(`Operator is missing before ${this.textOfNextTerm()}`);
+
+            steps.push({ operator, operand: this.parseTerm() });
+        }
+
+        return buildTree(first, steps, this.order);
+    }
+
+    private parseTerm() : ExpressionNode {
+        const c = this.peek();
+
+        if (c === '~') {
+            this.pos++;
+            return new UnaryNode('~', this.parseTerm());
+        }
+
+        if (c === '(') {
+            const open = this.pos;
+            this.pos++;
+            const inner = this.parseOperation();
+
+            if (this.peek() !== ')')
+                throw new Error(`Opening bracket at position ${open + 1} is not closed`);
+
+            this.pos++;
+            return inner;
+        }
+
+        const num = this.match(NUMBER);
+        if (num !== null)
+            return parseScalarValue(num);
+
+        if (c === undefined)
+            throw new Error(this.text.length === 0 ? "Expression is empty" : `Operand is missing at the end of ${this.text}`);
+
+        if (c === ')')
+            throw new Error(`Operand is missing before ) at position ${this.pos + 1}`);
+
+        const operator = this.match(OPERATOR);
+        if (operator !== null)
+            throw new Error(`Operator ${operator} is missing its left operand`);
+
+        throw new Error(`Can't parse operand at ${this.text.substring(this.pos)}`);
+    }
+
+    /** The text of the term that starts at the current position, for error messages. */
+    private textOfNextTerm() : string {
+        const start = this.pos;
+        try {
+            this.parseTerm();
+            return this.text.substring(start, this.pos);
+        }
+        catch {
+            return this.text.substring(start);
+        }
+    }
+
+    private peek() : string | undefined {
+        return this.text[this.pos];
+    }
+
+    /** Consumes and returns the text `regex` matches at the current position, or returns null. */
+    private match(regex: RegExp) : string | null {
+        regex.lastIndex = this.pos;
+        const m = regex.exec(this.text);
+        if (m === null)
+            return null;
+
+        this.pos += m[0].length;
+        return m[0];
+    }
 }
 
 function parseScalarValue(input : string) : Operand {

@@ -77,9 +77,61 @@ describe("expression parser", () => {
     });
 
     it("bug2", () => {
-        const result = parser.parse('0b0000000000000000001000010001011110000010100000001 & (0b0000000000000000001000010001011110000010100000001 >> 7)');
-        expect(result).toBeNull();
+        const x = '0b0000000000000000001000010001011110000010100000001';
+        const result = parser.parse(`${x} & (${x} >> 7)`) as BitwiseOperation;
+
+        expect(result).toBeInstanceOf(BitwiseOperation);
+        expect(result.evaluate().value.toString()).toBe((BigInt(x) & (BigInt(x) >> 7n)).toString());
     })
+});
+
+describe("brackets", () => {
+
+    it.each([
+        ["12&(5|3)", "12&(5|3)", "4"],
+        ["(12&10)|(5^(3&6))", "(12&10)|(5^(3&6))", "15"],
+        ["1|(2&3)", "1|(2&3)", "3"],
+        ["(1|2)&3", "(1|2)&3", "3"],
+        ["((((7))))", "7", "7"],
+        ["~(1|2)", "~(1|2)", "-4"],
+        ["~~(5)", "~~5", "5"],
+        ["1<<(1+2)", "1<<(1+2)", "8"],
+        ["10-(-3)", "10--3", "13"],
+        ["2*(3+4)-(10/(1+1))", "(2*(3+4))-(10/(1+1))", "9"],
+        [" ( 12 & 10 ) | 1 ", "(12&10)|1", "9"],
+    ])("parses %s", (input, grouped, value) => {
+        const expr = parser.parse(input) as BitwiseOperation;
+
+        expect(expr).toBeInstanceOf(BitwiseOperation);
+        expect(expr.toString()).toBe(grouped);
+        expect(expr.evaluate().value.toString()).toBe(value);
+    });
+
+    it("keeps operands in the order they are written", () => {
+        const expr = parser.parse("(12&10)|(5^(3&6))") as BitwiseOperation;
+        expect(expr.operands.map(o => o.value.toString())).toEqual(['12', '10', '5', '3', '6']);
+    });
+
+    it("matches the JavaScript engine", () => {
+        const inputs = ["(5|3)&6", "5|(3&6)", "~(12^7)&255", "(1<<4)|(1<<2)", "100-(3*(4+1))", "(0xff^0x0f)>>2", "((1|2)^(4|8))&(15-1)"];
+
+        for (const input of inputs)
+            expect((parser.parse(input) as BitwiseOperation).evaluate().value.toString()).toBe(String(eval(input)));
+    });
+
+    it.each([
+        ["(1|2", "Opening bracket at position 1 is not closed"],
+        ["1|(2&(3)", "Opening bracket at position 3 is not closed"],
+        ["1|2)", "Closing bracket at position 4 has no opening bracket"],
+        ["()", "Operand is missing before ) at position 2"],
+        ["1|()", "Operand is missing before ) at position 4"],
+        ["1|", "Operand is missing at the end of 1|"],
+        ["(1)(2)", "Operator is missing before (2)"],
+        ["2(3)", "Operator is missing before (3)"],
+        ["(|1)", "Operator | is missing its left operand"],
+    ])("rejects %s", (input, message) => {
+        expect(() => parser.parse(input)).toThrow(message);
+    });
 });
 
 describe("multiplication", () => {
@@ -281,4 +333,21 @@ describe("comparison with nodejs engine", () => {
         
         expect(actual).toBe(expected);
     }
+});
+
+// Known bugs: these tests expect the right results and fail until the bugs are fixed.
+// `it.fails` passes while the test fails; once a bug is fixed, turn its test into a normal `it`.
+describe("known bugs", () => {
+
+    const evaluate = (input: string) => (parser.parse(input) as BitwiseOperation).evaluate().value.toString();
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/107
+    it.fails("#107 subtracts zero: 30-0 => 30", () => {
+        expect(evaluate("30-0")).toBe("30");
+    });
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/108
+    it.fails("#108 shifts by a negative count as JavaScript does: 1<<-1 => -2147483648", () => {
+        expect(evaluate("1<<-1")).toBe(String(1 << -1));
+    });
 });

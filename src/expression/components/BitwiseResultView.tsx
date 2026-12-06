@@ -10,10 +10,11 @@ import { ListOfNumbers } from '../expression';
 import calc from '../../core/calc';
 import type { Integer } from '../../core/Integer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRotateLeft as iconUndo } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRotateLeft as iconUndo, faDownLeftAndUpRightToCenter as iconCollapseAll, faUpRightAndDownLeftFromCenter as iconExpandAll } from '@fortawesome/free-solid-svg-icons';
 import { faCircleQuestion as iconTip } from '@fortawesome/free-regular-svg-icons';
 import loglevel from 'loglevel';
 import IconWithToolTip from '../../shell/components/IconWithTooltip';
+import ResultAction from '../../shell/components/ResultActions';
 
 type BitwiseResultViewProps = {
     expression: Expression;
@@ -32,6 +33,18 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     // Once a result has been shown with N bits, keep showing at least N bits
     // so flipping a bit off doesn't make the row shrink.
     const [maxSeenNumberOfBits, setMaxSeenNumberOfBits] = useState(0);
+
+    // Groups are open unless the user closed them. Group ids stay the same when operands are edited.
+    const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(new Set());
+
+    function toggleGroup(groupId: string) {
+        setClosedGroups(closed => {
+            const next = new Set(closed);
+            if (!next.delete(groupId))
+                next.add(groupId);
+            return next;
+        });
+    }
 
     let model: BitwiseResultViewModel;
 
@@ -60,13 +73,35 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     if (dimExtraBits)
         css += " dim-extra-bits";
 
-    return <table className={css}>
+    const maxDepth = model.maxDepth;
+    const groupIds = model.items.flatMap(r => r.groupId === undefined ? [] : [r.groupId]);
+    const anyGroupOpen = groupIds.some(g => !closedGroups.has(g));
+
+    // Rows are shown when all groups that contain them are open. `i` stays the row's index in the model, which undo relies on.
+    const visible = model.items
+        .map((row, i) => ({ row, i }))
+        .filter(({ row }) => row.insideGroups.every(g => !closedGroups.has(g)));
+
+    return <>
+        {groupIds.length === 0 ? null :
+            <ResultAction>
+                <button type="button" className="hashLink" data-control="toggle-groups"
+                    title={anyGroupOpen ? 'Hide the steps of all parts in brackets' : 'Show the steps of all parts in brackets'}
+                    aria-label={anyGroupOpen ? 'Collapse all' : 'Expand all'}
+                    onClick={() => setClosedGroups(anyGroupOpen ? new Set(groupIds) : new Set())}>
+                    <FontAwesomeIcon className="icon" icon={anyGroupOpen ? iconCollapseAll : iconExpandAll} size="xs" />
+                </button>
+            </ResultAction>}
+        <table className={css} style={maxDepth > 0 ? { '--group-depth': maxDepth } as React.CSSProperties : undefined}>
             <tbody>
-                {model.items.map((itm, i) => {
+                {visible.map(({ row: itm, i }, v) => {
                     const { operandIndex } = itm;
                     return <ExpressionElementTableRow
                         key={i}
                         row={itm}
+                        rails={maxDepth > 0 ? getRails(itm.depth, visible[v - 1]?.row.depth ?? 0, visible[v + 1]?.row.depth ?? 0) : null}
+                        groupOpen={itm.groupId === undefined ? undefined : !closedGroups.has(itm.groupId)}
+                        onToggleGroup={itm.groupId === undefined ? undefined : () => toggleGroup(itm.groupId ?? '')}
                         allowSignChange={allowSignChange}
                         originalRow={originalItems[i]}
                         emphasizeBytes={emphasizeBytes}
@@ -75,11 +110,27 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
                         onChange={operandIndex === undefined ? undefined : operand => changeOperand(operandIndex, operand)} />;
                 })}
             </tbody>
-        </table>;
+        </table>
+    </>;
+}
+
+/** A bracket line for each group that contains a row. It starts on the group's first step and ends on its last. */
+type Rail = { start: boolean, end: boolean };
+
+function getRails(depth: number, prevDepth: number, nextDepth: number): Rail[] {
+    const rails: Rail[] = [];
+    for (let level = 1; level <= depth; level++)
+        rails.push({ start: prevDepth < level, end: nextDepth < level });
+    return rails;
 }
 
 type ExpressionElementRowProps = {
     row: ExpressionRowModel,
+    /** The bracket lines in the left column, or null when the expression has no groups (and no such column). */
+    rails: Rail[] | null,
+    /** Set on a group row: whether its steps are shown. */
+    groupOpen: boolean | undefined,
+    onToggleGroup: (() => void) | undefined,
     maxNumberOfBits: number,
     emphasizeBytes: boolean,
     allowSignChange: boolean,
@@ -91,7 +142,7 @@ type ExpressionElementRowProps = {
 };
 
 function ExpressionElementTableRow(props: ExpressionElementRowProps) {
-    const { row, maxNumberOfBits, emphasizeBytes, allowSignChange, originalRow, annotateTypes, onChange } = props;
+    const { row, rails, groupOpen, onToggleGroup, maxNumberOfBits, emphasizeBytes, allowSignChange, originalRow, annotateTypes, onChange } = props;
     const { sign, css, allowFlipBits, prefix } = row;
 
     // The operand this row shows and edits, and the same operand before any edits (for undo).
@@ -127,7 +178,7 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
     }
 
     function getLabel(): string {
-        return prefix + getLabelString(scalar);
+        return row.label ?? prefix + getLabelString(scalar);
     }
 
     function getAlternative() {
@@ -193,9 +244,18 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
     const valueSize = calc.numberOfBitsDisplayed(result.value);
 
     return <tr className={"row-with-bits " + css}>
+        {rails === null ? null :
+            <td className="group-rails" data-test-name="ignore">
+                {rails.map((r, level) => <span key={level} style={{ left: `${level * 0.6}em` }}
+                    className={'rail' + (r.start ? ' rail-start' : '') + (r.end ? ' rail-end' : '')} />)}
+            </td>}
         <td className="sign">{sign}</td>
         <td className="label">
-            <span>{getLabel()}</span>
+            {onToggleGroup === undefined
+                ? <span>{getLabel()}</span>
+                : <button type="button" className="group-toggle" aria-expanded={groupOpen}
+                    title={groupOpen ? 'Hide the steps of this part' : 'Show the steps of this part'}
+                    onClick={onToggleGroup}>{getLabel()}</button>}
         </td>
         <td className="bin">
             <BinaryStringView

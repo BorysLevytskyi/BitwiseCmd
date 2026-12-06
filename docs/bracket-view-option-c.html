@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collapsible Bracket Groups</title>
+<!--
+  Design mockup: how BitwiseCmd could show bracketed expressions in its result table.
+  Option C ("collapsible groups") from the bracket layout comparison.
+  Open this file directly in a browser; it needs no build step.
+-->
+<style>
+:root {
+  --bg: #f6f7f5;
+  --panel: #ffffff;
+  --fg: #1c211e;
+  --muted: #66706a;
+  --line: #d9ddd8;
+  --accent: #2b8a57;
+  --font-text: Verdana, system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212; --panel: #1a1a1a; --fg: #ececec; --muted: #8b918d; --line: #2e322f;
+    --accent: #4cc283; color-scheme: dark;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-text); font-size: 14px; line-height: 1.55;
+  padding: 32px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.15rem; margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lede { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 12px; }
+.mono, code { font-family: var(--font-mono); }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; max-width: 75ch; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: .85rem; color: var(--muted); }
+.legend b { color: var(--fg); font-family: var(--font-mono); }
+
+.examples { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.card .expr { font-family: var(--font-mono); font-size: .9rem; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.card .expr b { color: var(--fg); }
+.card .expr button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.scroll { overflow-x: auto; }
+
+/* Mock of the app's result table (src/css/index.css .expression) */
+table.x { border-collapse: collapse; font-family: var(--font-mono); font-size: 1.1rem; }
+table.x td { padding: 1px 0; white-space: nowrap; vertical-align: middle; }
+table.x td.g { position: relative; padding: 0; }
+table.x td.s { text-align: right; padding-right: 6px; min-width: 1.4em; color: var(--muted); }
+table.x td.l { text-align: right; padding-right: 12px; font-weight: bold; }
+table.x td.b { letter-spacing: 3px; }
+table.x td.o { padding-left: 14px; font-size: .85em; color: var(--muted); }
+table.x tr.res td:not(.g) { border-top: 1px dotted var(--muted); }
+table.x tr.res td.l, table.x tr.grp td.l { font-weight: normal; }
+table.x tr.grp td.l { color: var(--accent); }
+.bit.z { opacity: .4; }
+tr.leaf .bit { cursor: pointer; }
+tr.leaf .bit:hover { color: var(--accent); opacity: 1; text-decoration: underline; }
+.tog { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; }
+.tog:focus-visible, .card .expr button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.tog .car { display: inline-block; width: 1em; text-align: center; }
+
+.rail { position: absolute; top: 0; bottom: 0; width: 6px; border-left: 2px solid var(--accent); }
+.rail.start { top: .45em; border-top: 2px solid var(--accent); border-top-left-radius: 5px; }
+.rail.end { bottom: .45em; border-bottom: 2px solid var(--accent); border-bottom-left-radius: 5px; }
+
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; margin: 0; font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Collapsible Bracket Groups</h1>
+    <p class="lede">A design mockup for showing bracketed expressions in BitwiseCmd's result table. Each bracketed group is one row that shows the group's value. Click the row to open the steps that make it. The bits stay in one column, so you can still compare them top to bottom.</p>
+    <div class="legend">
+      <span><b>12</b> a number you typed (its bits are clickable in the app)</span>
+      <span><b style="color:var(--accent)">▸ (5|3)</b> a bracketed group; click to open or close it</span>
+      <span><b>=</b> a result row</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Examples</h2>
+    <p>The single-group example starts open. The harder one starts with only the outer right-hand group open.</p>
+    <div class="examples" id="examples"></div>
+  </section>
+
+  <section>
+    <h2>How it reads</h2>
+    <ul>
+      <li>A group row has the operator that applies to the group in the sign column, and the group's text as its label, like <code>&amp;(5|3)</code>. It works the same way <code>|3</code> works today: the operator, then the value it's applied to.</li>
+      <li>The steps of an open group are listed under its row, inside a bracket line in the left margin. The group's own <code>=</code> row is left out, because the group row above already shows that value.</li>
+      <li>Nested groups open separately. Closing a group hides everything inside it, including inner groups.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Trade-offs</h2>
+    <ul>
+      <li><b>Good:</b> a long expression stays short until you want the details: 3 rows when closed for both examples.</li>
+      <li><b>Good:</b> summary first, then the details, like a file tree.</li>
+      <li><b>Bad:</b> numbers inside a closed group can't be edited until the group is opened.</li>
+      <li><b>Bad:</b> the view has to remember which groups are open, including across bit flips and undo.</li>
+      <li><b>Bad:</b> a group row comes before the steps that make it, which is the reverse of the rest of the table, where results come after their operands.</li>
+      <li><b>Open question:</b> long group labels, e.g. <code>(5^(3&amp;6))</code>, may need shortening for inner groups, e.g. <code>(5^(…))</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What it needs in the code</h2>
+    <p>The expression tree (<code>src/expression/ExpressionNode.ts</code>) can already hold groups. Only the parser and the view need work.</p>
+    <ul>
+      <li>The parser has to build a nested tree for <code>( … )</code>. Today the regex parser only builds trees that lean left.</li>
+      <li>Each row in <code>BitwiseResultViewModel</code> gets a nesting depth and, for group rows, an id for the group. Rows inside a group record which groups contain them.</li>
+      <li>A group's steps go after its row (summary first), not before it as in a plain post-order walk.</li>
+      <li><code>BitwiseResultView</code> keeps a set of open groups, hides rows whose groups are closed, and draws the bracket line from each row's depth.</li>
+    </ul>
+    <pre>type ExpressionRowModel = {
+    // ...existing fields...
+    depth: number;        // 0 = top level
+    groupId?: string;     // set on a group row: the group it opens and closes
+    insideGroups: string[]; // the groups that contain this row, outermost first
+};</pre>
+  </section>
+</div>
+
+<script>
+(() => {
+  // Row kinds: leaf = a typed number, grp = a group's value used as an operand, res = a result
+  const R = (k, s, l, v, d = 0, extra = {}) => ({ k, s, l, v, d, ...extra });
+
+  const EXAMPLES = [
+    { text: "12 & (5 | 3)", value: 4, rows: [
+      R('leaf', '', '12', 12, 0),
+      R('grp', '&', '(5|3)', 7, 0, { g: 's1' }),
+      R('leaf', '', '5', 5, 1, { in: ['s1'] }),
+      R('leaf', '|', '3', 3, 1, { in: ['s1'] }),
+      R('res', '=', '4', 4, 0),
+    ] },
+    { text: "(12 & 10) | (5 ^ (3 & 6))", value: 15, rows: [
+      R('grp', '', '(12&10)', 8, 0, { g: 't1' }),
+      R('leaf', '', '12', 12, 1, { in: ['t1'] }),
+      R('leaf', '&', '10', 10, 1, { in: ['t1'] }),
+      R('grp', '|', '(5^(3&6))', 7, 0, { g: 't2' }),
+      R('leaf', '', '5', 5, 1, { in: ['t2'] }),
+      R('grp', '^', '(3&6)', 2, 1, { g: 't3', in: ['t2'] }),
+      R('leaf', '', '3', 3, 2, { in: ['t2', 't3'] }),
+      R('leaf', '&', '6', 6, 2, { in: ['t2', 't3'] }),
+      R('res', '=', '15', 15, 0),
+    ] },
+  ];
+
+  const open = { s1: true, t1: false, t2: true, t3: false };
+  const RAIL_W = 0.85; // em per nesting level
+
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const bits = v => v.toString(2).padStart(8, '0').split('')
+    .map(b => `<span class="bit${b === '0' ? ' z' : ''}">${b}</span>`).join('');
+
+  function renderTable(rows) {
+    const visible = rows.filter(r => !r.in || r.in.every(g => open[g]));
+    const maxDepth = Math.max(0, ...rows.map(r => r.d));
+    const gutter = maxDepth ? maxDepth * RAIL_W + 0.4 : 0;
+
+    const body = visible.map((r, i) => {
+      const prev = visible[i - 1], next = visible[i + 1];
+      let rails = '';
+      for (let level = 1; level <= r.d; level++) {
+        const start = !prev || prev.d < level;
+        const end = !next || next.d < level;
+        rails += `<span class="rail${start ? ' start' : ''}${end ? ' end' : ''}" style="left:${(level - 1) * RAIL_W + 0.15}em"></span>`;
+      }
+
+      let label = esc(r.l);
+      if (r.g) {
+        const isOpen = open[r.g];
+        label = `<button class="tog" data-g="${r.g}" aria-expanded="${isOpen}"><span class="car" aria-hidden="true">${isOpen ? '▾' : '▸'}</span>${label}</button>`;
+      }
+
+      return `<tr class="${r.k}"><td class="g" style="width:${gutter}em;min-width:${gutter}em">${rails}</td>`
+        + `<td class="s">${esc(r.s)}</td><td class="l">${label}</td><td class="b">${bits(r.v)}</td>`
+        + `<td class="o">0x${r.v.toString(16)}</td></tr>`;
+    }).join('');
+
+    return `<table class="x"><tbody>${body}</tbody></table>`;
+  }
+
+  const host = document.getElementById('examples');
+
+  function render() {
+    host.innerHTML = EXAMPLES.map(ex => {
+      const groups = ex.rows.filter(r => r.g).map(r => r.g);
+      const all = groups.length > 1
+        ? `<button type="button" data-all="${groups.join(',')}">${groups.every(g => open[g]) ? 'Close all' : 'Open all'}</button>`
+        : '';
+      return `<div class="card"><div class="expr"><span><b>${esc(ex.text)}</b> = ${ex.value}</span>${all}</div>`
+        + `<div class="scroll">${renderTable(ex.rows)}</div></div>`;
+    }).join('');
+  }
+
+  host.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.g) open[t.dataset.g] = !open[t.dataset.g];
+    if (t.dataset.all) {
+      const gs = t.dataset.all.split(',');
+      const to = !gs.every(g => open[g]);
+      gs.forEach(g => { open[g] = to; });
+    }
+    const focusKey = t.dataset.g ? `[data-g="${t.dataset.g}"]` : `[data-all="${t.dataset.all}"]`;
+    render();
+    host.querySelector(focusKey)?.focus();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,11 @@
 .changelog {
     & .item { margin-top: 2em; }
-    & .item-new .date { font-weight: bold; text-decoration: underline; }
+    & .item-new {
+        padding: 0.6em 1em 0.2em;
+        border: 1px solid color-mix(in srgb, var(--accent1-color, currentColor) 70%, transparent);
+        border-radius: 6px;
+
+        & .date { font-weight: bold; text-decoration: underline; }
+    }
     & li { padding: 5px 0; }
 }

@@ -1,4 +1,5 @@
 import calc from '../core/calc';
+import formatter from '../core/formatter';
 import Operand from './Operand';
 
 /**
@@ -106,6 +107,21 @@ export function replaceOperand(node: ExpressionNode, index: number, operand: Ope
         return i < leftCount
             ? new BinaryNode(replace(n.left, i), n.operator, n.right)
             : new BinaryNode(n.left, n.operator, replace(n.right, i - leftCount));
+    }
+}
+
+/** Formats `node` with its numbers in the base they were typed in, and every operation inside another one in brackets, e.g. `(1|0x2)&3`. */
+export function formatExpression(node: ExpressionNode): string {
+    if (node instanceof Operand)
+        return formatter.numberToString(node.value, node.base);
+
+    if (node instanceof UnaryNode)
+        return node.operator + formatNested(node.operand);
+
+    return formatNested(node.left) + node.operator + formatNested(node.right);
+
+    function formatNested(n: ExpressionNode): string {
+        return n instanceof BinaryNode ? `(${formatExpression(n)})` : formatExpression(n);
     }
 }
 

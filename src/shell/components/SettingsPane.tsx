@@ -15,10 +15,23 @@ function SettingsPane(props : SettingsPaneProps) {
     const dimExtraBits = useAppState(appState, s => s.dimExtraBits);
     const annotateTypes = useAppState(appState, s => s.annotateTypes);
     const centeredLayout = useAppState(appState, s => s.centeredLayout);
+    const cPrecedence = useAppState(appState, s => s.operatorOrder === 'c');
 
     return <div id="settings" className='settings-container'>
         <div className="inner solid-border">
             <h3>Settings</h3>
+            <div className='setting'>
+                <button type="button" data-setting="c-precedence" aria-pressed={cPrecedence}
+                    onClick={() => appState.setOperatorOrder(cPrecedence ? 'left-to-right' : 'c')}>
+                    <FontAwesomeIcon size='xl' icon={cPrecedence ? faToggleOn : faToggleOff} /> C Operator Precedence
+                </button>
+                <span className='new-label'>New</span>
+                <p className='description'>
+                    {cPrecedence
+                        ? <>Operators are applied by C precedence: <code>1|2&amp;3</code> is <code>1|(2&amp;3)</code>.</>
+                        : <>Operators are applied strictly left to right: <code>1|2&amp;3</code> is <code>(1|2)&amp;3</code>.</>}
+                </p>
+            </div>
             <div className='setting'>
                 <button type="button" onClick={() => appState.toggleEmphasizeBytes()}>
                     <FontAwesomeIcon size='xl' icon={emphasizeBytes ? faToggleOn : faToggleOff} /> Emphasize Bytes

@@ -1,0 +1,45 @@
+/* Pastel theme tokens: light lavender, indigo numbers, rose operators, teal hex, orange groups, blue prompt */
+.app-root.pastel {
+    --bg-color: #f4f2fb;
+    --solid-bg-color: #f4f2fb;
+    --text-color: #2a2540;
+    --font-family: Verdana, sans-serif;
+    --header-cmd-color: #e0567a;
+    --anchor-color: #2a2540;
+    --indicator-color: #cfc8e6;
+    --on-color: #2a2540;
+    --prefix-color: #2a9d8f;
+    --other-color: #2a9d8f;
+    --hashlink-color: #9d96b8;
+    --hashlink-hover-color: #3a86ff;
+    --top-links-li-hover-bg: #e9e5f6;
+    --error-color: #d6336c;
+    --btn-color: #2a2540;
+    --btn-hover-bg: #e9e5f6;
+    --btn-disabled-color: #9d96b8;
+    --accent1-color: #e0567a;
+    --accent-background: #e9e5f6;
+    --button-border-color: #cfc8e6;
+    --solid-border-color: #d9d3ee;
+    --help-code-color: #e0567a;
+    --input-border-color: rgb(42 37 64 / 30%);
+    --input-text-color: #2a2540;
+    --expression-color: #2a2540;
+    --button-hover-bg: #e9e5f6;
+    --cur-color: #3a86ff;
+    --panel-bg-color: #ece8f8;
+    --label-color: #5b4bc4;
+    --command-link-color: #3a86ff;
+    --top-links-color: #2a2540;
+    --top-links-hover-color: #5b4bc4;
+    --soft-color: #6b6585;
+    /* Dark enough to read: zeros are also drawn at half opacity. */
+    --zero-color: #6f6890;
+    --placeholder-color: #9d96b8;
+    --settings-accent-color: #e0567a;
+    --sign-color: #e0567a;
+    --one-color: #2a2540;
+    --group-color: #f08c00;
+    --host-part-color: #e0567a;
+    --subnet-part-color: #2a9d8f;
+}

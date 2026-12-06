@@ -1,0 +1,44 @@
+/* Oceanic theme tokens: deep blue, sky-blue numbers, orange operators, green hex, pink groups, yellow prompt */
+.app-root.oceanic {
+    --bg-color: #0b2233;
+    --solid-bg-color: #0b2233;
+    --text-color: #eaf6ff;
+    --font-family: Verdana, sans-serif;
+    --header-cmd-color: #ff9f43;
+    --anchor-color: #eaf6ff;
+    --indicator-color: #2f5573;
+    --on-color: #ffffff;
+    --prefix-color: #2ecc71;
+    --other-color: #2ecc71;
+    --hashlink-color: #4f7a96;
+    --hashlink-hover-color: #ffd166;
+    --top-links-li-hover-bg: #10304a;
+    --error-color: #ff6b6b;
+    --btn-color: #eaf6ff;
+    --btn-hover-bg: #10304a;
+    --btn-disabled-color: #4f7a96;
+    --accent1-color: #2ecc71;
+    --accent-background: #10304a;
+    --button-border-color: #1d4260;
+    --solid-border-color: #1d4260;
+    --help-code-color: #2ecc71;
+    --input-border-color: #24506f;
+    --input-text-color: #eaf6ff;
+    --expression-color: #eaf6ff;
+    --button-hover-bg: #10304a;
+    --cur-color: #ffd166;
+    --panel-bg-color: #0f2a40;
+    --label-color: #7fdbff;
+    --command-link-color: #ffd166;
+    --top-links-color: #eaf6ff;
+    --top-links-hover-color: #7fdbff;
+    --soft-color: #9cbad0;
+    --zero-color: #3a5a70;
+    --placeholder-color: #4f7a96;
+    --settings-accent-color: #2ecc71;
+    --sign-color: #ff9f43;
+    --one-color: #ffffff;
+    --group-color: #ff6b9a;
+    --host-part-color: #ff9f43;
+    --subnet-part-color: #2ecc71;
+}

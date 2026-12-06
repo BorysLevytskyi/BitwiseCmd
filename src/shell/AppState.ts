@@ -1,10 +1,12 @@
 import type React from 'react';
 import log from 'loglevel';
 import type { Env } from './interfaces';
+import type { OperatorOrder } from '../expression/operatorOrder';
+import { DEFAULT_OPERATOR_ORDER, isOperatorOrder } from '../expression/operatorOrder';
 
-export const APP_VERSION = 11;
+export const APP_VERSION = 12;
 
-export const UI_THEMES = ['dark', 'light', 'midnight', 'graphite', 'bladerunner'] as const;
+export const UI_THEMES = ['dark', 'light', 'midnight', 'graphite', 'oceanic', 'spectrum', 'pastel', 'bladerunner'] as const;
 export type UiTheme = typeof UI_THEMES[number];
 const DEFAULT_THEME: UiTheme = 'dark';
 
@@ -18,7 +20,8 @@ export type PersistedAppData = {
     annotateTypes: boolean;
     dimExtraBits: boolean;
     cookieDisclaimerHidden: boolean,
-    centeredLayout?: boolean
+    centeredLayout?: boolean,
+    operatorOrder?: string
 }
 
 export type CommandResultView = {
@@ -51,6 +54,8 @@ export default class AppState {
     dimExtraBits: boolean = false;
     cookieDisclaimerHidden: boolean = false;
     centeredLayout: boolean = true;
+    /** The order in which the operators of an expression are applied. */
+    operatorOrder: OperatorOrder = DEFAULT_OPERATOR_ORDER;
     /** Incremented on every change. Used as the snapshot for `useSyncExternalStore`. */
     revision: number = 0;
 
@@ -69,6 +74,7 @@ export default class AppState {
         this.dimExtraBits = persistData.dimExtraBits;
         this.cookieDisclaimerHidden = persistData.cookieDisclaimerHidden;
         this.centeredLayout = persistData.centeredLayout ?? true;
+        this.operatorOrder = isOperatorOrder(persistData.operatorOrder) ? persistData.operatorOrder : DEFAULT_OPERATOR_ORDER;
     }
 
     addCommandResult(input: string, view: ViewFactory) {
@@ -150,6 +156,14 @@ export default class AppState {
         this.triggerChanged('centeredLayout');
     }
 
+    setOperatorOrder(order: OperatorOrder) {
+        if (this.operatorOrder === order)
+            return;
+
+        this.operatorOrder = order;
+        this.triggerChanged('operatorOrder');
+    }
+
     registerVisit() {
         this.pageVisitsCount++;
         this.triggerChanged('pageVisitsCount');
@@ -179,7 +193,8 @@ export default class AppState {
             annotateTypes: this.annotateTypes,
             dimExtraBits: this.dimExtraBits,
             cookieDisclaimerHidden: this.cookieDisclaimerHidden,
-            centeredLayout: this.centeredLayout
+            centeredLayout: this.centeredLayout,
+            operatorOrder: this.operatorOrder
         }
     }
 };

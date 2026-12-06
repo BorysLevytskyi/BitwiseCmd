@@ -4,6 +4,9 @@
 @import './theme-midnight.css';
 @import './theme-bladerunner.css';
 @import './theme-graphite.css';
+@import './theme-oceanic.css';
+@import './theme-spectrum.css';
+@import './theme-pastel.css';
 @import './theme.css';
 
 /* Font Awesome 7 makes icons fixed-width (1.25em) by default; keep the natural widths used before v7. */
@@ -115,6 +118,16 @@ button {
 
 .input-string { margin-right: 10px; }
 
+/* Tells how the operators of a result were grouped, shown among the result's actions when the operator order changes the result */
+.operator-order-info {
+    font-family: system-ui, sans-serif;
+    font-size: 0.9em;
+
+    /* Same strength as the other actions next to it. */
+    &.tooltip-holder .tooltip-icon { opacity: 1; }
+    & .tooltip { white-space: normal; }
+}
+
 .hashLink {
     text-decoration: none;
     margin-left: 8px;
@@ -140,9 +153,57 @@ a.hashLink { font-size: 1.1em; }
     & .prefix { font-weight: normal; display: none; font-size: 0.9em; }
     & .other { font-size: 0.9em; }
     & .sign { text-align: right; padding-right: 5px; }
+
+    /* Groups: a part of an expression in brackets. The group row shows its value; its steps follow, marked by a bracket line on the left. */
+    & .group-rails {
+        position: relative;
+        width: calc(var(--group-depth, 1) * 0.6em + 0.3em);
+        min-width: max(0.9em, calc(var(--group-depth, 1) * 0.6em + 0.3em));
+        padding: 0;
+    }
+
+    & .rail {
+        position: absolute;
+        inset-block: 0;
+        width: 0.35em;
+        border-left: 2px solid var(--group-color, var(--accent1-color, currentColor));
+        opacity: 0.7;
+    }
+
+    & .rail-start {
+        top: 0.4em;
+        border-top: 2px solid var(--group-color, var(--accent1-color, currentColor));
+        border-top-left-radius: 0.3em;
+    }
+
+    & .rail-end {
+        bottom: 0.4em;
+        border-bottom: 2px solid var(--group-color, var(--accent1-color, currentColor));
+        border-bottom-left-radius: 0.3em;
+    }
+
+    & .group-toggle {
+        font: inherit;
+        font-weight: normal;
+        padding: 0;
+        white-space: nowrap;
+        color: var(--group-color, var(--accent1-color, inherit));
+
+        /* The arrow is not part of the label's text. */
+        &::before { content: "\25BE"; }
+        &[aria-expanded="false"]::before { content: "\25B8"; }
+        &:hover { text-decoration: underline; }
+
+        &:focus-visible {
+            outline: 2px solid var(--group-color, var(--accent1-color, currentColor));
+            outline-offset: 2px;
+        }
+    }
 }
 
 .expression-result td { border-top: dotted 1px gray; }
+
+.expression-result td.group-rails { border-top: none; }
 .hex .prefix { display: inline; }
 
 .flipable {

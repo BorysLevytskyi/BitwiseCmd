@@ -31,7 +31,10 @@ function HelpResultView() {
                         <li><code><CommandLink text="light" /></code> — set the Light color theme</li>
                         <li><code><CommandLink text="dark" /></code> — set the Dark color theme</li>
                         <li><code><CommandLink text="midnight" /></code> — set the Midnight color theme</li>
-                        <li><code><CommandLink text="graphite" /></code> — set the Graphite color theme</li>                        
+                        <li><code><CommandLink text="graphite" /></code> — set the Graphite color theme</li>
+                        <li><code><CommandLink text="oceanic" /></code> — set the Oceanic color theme</li>
+                        <li><code><CommandLink text="spectrum" /></code> — set the Spectrum color theme</li>
+                        <li><code><CommandLink text="pastel" /></code> — set the Pastel color theme</li>
                     </ul>
                 </div>
                 <div className="section">
@@ -65,7 +68,7 @@ function HelpResultView() {
                         <li><code>/</code> — division (truncates toward zero*)</li>
                     </ul>
                     <div className='important-note'>
-                        <FontAwesomeIcon icon={faCircleExclamation} size='lg'/> <a target='_blank' href='https://en.cppreference.com/w/c/language/operator_precedence' rel="noreferrer">Operator precedence</a> is IGNORED. Operators are executed <strong>left-to-right</strong>.
+                        <FontAwesomeIcon icon={faCircleExclamation} size='lg'/> By default, <a target='_blank' href='https://en.cppreference.com/w/c/language/operator_precedence' rel="noreferrer">operator precedence</a> is IGNORED and operators are executed <strong>left-to-right</strong>. To apply them by C precedence instead, turn on <strong>C Operator Precedence</strong> in <CommandLink text="settings" />. Use brackets to compute a part of an expression first: <code><CommandLink text="12 & (5 | 3)" /></code>.
                     </div>
                     <p className='description'>
                         * “Truncates toward zero” means the fractional part is discarded and the quotient is rounded toward 0.

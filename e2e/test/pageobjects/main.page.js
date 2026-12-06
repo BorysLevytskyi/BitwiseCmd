@@ -53,6 +53,17 @@ class MainPageObject extends Page {
         await bits[bitNumber - 1].click();
     }
 
+    /** Opens or closes the group (a part of an expression in brackets) with the given label, e.g. "(5|3)". */
+    async toggleGroup(label) {
+        await $(`button.group-toggle=${label}`).click();
+    }
+
+    /** Collapses or expands all groups of the latest result, with the button in its header (shown on hover). */
+    async toggleAllGroups() {
+        await $('.result').moveTo();
+        await $('.result [data-control="toggle-groups"]').click();
+    }
+
     async click(selector) {
         
         const item = await $(selector);

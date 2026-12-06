@@ -12,8 +12,19 @@ type ChangelogEntry = {
 // Newest first.
 const changelog: ChangelogEntry[] = [
     {
-        date: 'Nov 28th, 2025',
+        date: 'Dec 5th, 2026',
         isNew: true,
+        content: <ul>
+            <li>Expressions now support brackets: <code><CommandLink text="12 & (5 | 3)" /></code>, <code><CommandLink text="(12 & 10) | (5 ^ (3 & 6))" /></code>.
+                A part in brackets is shown as one row with its value. Click it to show or hide the steps that compute it.</li>
+            <li>Operators can now be applied by C precedence: turn on <strong>C Operator Precedence</strong> in <CommandLink text="settings" />. By default they are still applied left to right.
+                For example, <code><CommandLink text="1 | 2 & 3" /></code> is <code>(1|2)&amp;3</code> left to right, and <code>1|(2&amp;3)</code> with C precedence.</li>
+            <li>Three new colorful themes, with numbers, operators, hex values and groups each in their own color:
+                the dark <CommandLink text="oceanic" /> and <CommandLink text="spectrum" />, and the light <CommandLink text="pastel" />.</li>
+        </ul>
+    },
+    {
+        date: 'Nov 28th, 2025',
         content: <ul>
             <li>Introduced a new <CommandLink text="graphite" /> theme inspired by industrial gradients.</li>
         </ul>
