@@ -72,9 +72,10 @@ button {
 /* Expression input */
 .expressionInput {
     box-sizing: border-box;
-    /* 600px of text plus padding; on narrow screens shrink, leaving room for the settings gear */
-    width: min(618px, 100% - 1.5em);
-    padding: 3px 3px 5px 15px;
+    /* 600px of text plus padding; on narrow screens shrink, leaving room for the settings gear.
+       The right padding keeps text out from under the gear, which overlaps the input's end. */
+    width: min(640px, 100% - 1.5em);
+    padding: 3px 25px 5px 15px;
     outline: none;
     border: none;
     border-bottom: solid 1px rgb(255 255 255 / 50%);
