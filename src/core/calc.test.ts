@@ -281,6 +281,19 @@ describe('preserves C compiler behvaior', () => {
         
         expect(calc.lshift(Integer.byte(1), 20).num()).toBe(16);
     });
+
+    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/108
+    it('shift by a negative count uses its low bits, as x86 and JavaScript do', () => {
+        expect(calc.lshift(Integer.int(1), -1).num()).toBe(1 << -1);
+        expect(calc.lshift(Integer.int(1), -33).num()).toBe(1 << -33);
+        expect(calc.rshift(Integer.int(-8), -1).num()).toBe(-8 >> -1);
+        expect(calc.urshift(Integer.int(-8), -1).num()).toBe(-8 >>> -1);
+        expect(calc.lshift(Integer.int(1), -32).num()).toBe(1);
+
+        expect(calc.lshift(Integer.long(1), -1).value).toBe(BigInt.asIntN(64, BigInt(1) << BigInt(63)));
+        expect(calc.lshift(Integer.byte(1), -1).num()).toBe(-128);
+        expect(calc.lshift(Integer.int(1), BigInt(-1)).num()).toBe(1 << -1);
+    });
 });
 
 describe("calc misc", () => {

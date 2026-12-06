@@ -352,14 +352,24 @@ describe("subtracting zero", () => {
     });
 });
 
-// Known bugs: these tests expect the right results and fail until the bugs are fixed.
-// `it.fails` passes while the test fails; once a bug is fixed, turn its test into a normal `it`.
-describe("known bugs", () => {
+// https://github.com/BorysLevytskyi/BitwiseCmd/issues/108
+describe("shift by a negative count", () => {
 
     const evaluate = (input: string) => (parser.parse(input) as BitwiseOperation).evaluate().value.toString();
 
-    // https://github.com/BorysLevytskyi/BitwiseCmd/issues/108
-    it.fails("#108 shifts by a negative count as JavaScript does: 1<<-1 => -2147483648", () => {
-        expect(evaluate("1<<-1")).toBe(String(1 << -1));
+    // A negative count uses only its low bits, as in JavaScript.
+    it.each([
+        ["1<<-1", 1 << -1],
+        ["1<<-33", 1 << -33],
+        ["8>>-1", 8 >> -1],
+        ["-8>>-1", -8 >> -1],
+        ["1<<(1-2)", 1 << (1 - 2)],
+        ["0x12345678<<-4", 0x12345678 << -4],
+        ["-8>>>-1", -8 >>> -1],
+    ])("%s => %s", (input, expected) => {
+        expect(evaluate(input)).toBe(String(expected));
     });
 });
+
+// Known bugs: when a bug is found, add a test here that expects the right result, as `it.fails`.
+// `it.fails` passes while the test fails; once the bug is fixed, turn its test into a normal `it`.
