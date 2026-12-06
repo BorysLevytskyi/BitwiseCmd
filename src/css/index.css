@@ -115,6 +115,16 @@ button {
 
 .input-string { margin-right: 10px; }
 
+/* Tells how the operators of a result were grouped, shown among the result's actions when the operator order changes the result */
+.operator-order-info {
+    font-family: system-ui, sans-serif;
+    font-size: 0.9em;
+
+    /* Same strength as the other actions next to it. */
+    &.tooltip-holder .tooltip-icon { opacity: 1; }
+    & .tooltip { white-space: normal; }
+}
+
 .hashLink {
     text-decoration: none;
     margin-left: 8px;
@@ -145,7 +155,7 @@ a.hashLink { font-size: 1.1em; }
     & .group-rails {
         position: relative;
         width: calc(var(--group-depth, 1) * 0.6em + 0.3em);
-        min-width: 0.9em;
+        min-width: max(0.9em, calc(var(--group-depth, 1) * 0.6em + 0.3em));
         padding: 0;
     }
 
@@ -173,6 +183,7 @@ a.hashLink { font-size: 1.1em; }
         font: inherit;
         font-weight: normal;
         padding: 0;
+        white-space: nowrap;
         color: var(--accent1-color, inherit);
 
         /* The arrow is not part of the label's text. */

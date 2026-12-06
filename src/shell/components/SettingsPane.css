@@ -7,6 +7,20 @@
     & h3 { margin-top: 0; }
     & .setting { margin-bottom: 10px; }
 
+    /* Draws attention to a setting that was just added. */
+    & .new-label {
+        margin-left: 2px;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 0.7em;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        vertical-align: middle;
+        color: var(--accent1-color, currentColor);
+        border: 1px solid var(--accent1-color, currentColor);
+    }
+
     & .inner {
         padding: 15px 20px;
         border-radius: 5px;

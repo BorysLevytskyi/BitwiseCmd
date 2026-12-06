@@ -8,6 +8,24 @@
         vertical-align: middle;
     }
 
+    /* A diagonal line over the icon, from its bottom left to its top right. */
+    & .crossed-out {
+        position: relative;
+        display: inline-block;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 2px;
+            height: 1.1em;
+            background: currentColor;
+            transform: translate(-50%, -50%) rotate(40deg);
+            border-radius: 1px;
+        }
+    }
+
     & .tooltip {
         display: none;
         font-size: 0.9em;

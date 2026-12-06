@@ -2,19 +2,27 @@ import Operand from './Operand';
 import ListOfNumbers from './ListOfNumbers';
 import BitwiseOperation from './BitwiseOperation';
 import type { ExpressionNode } from './ExpressionNode';
-import { BinaryNode, UnaryNode } from './ExpressionNode';
+import { UnaryNode } from './ExpressionNode';
 import type { Expression } from './expression-interfaces';
 import { numberParser } from './numberParser';
+import type { OperatorOrder, OperatorStep } from './operatorOrder';
+import { buildTree, DEFAULT_OPERATOR_ORDER } from './operatorOrder';
 
 export { default as Operand } from './Operand';
 export { BinaryNode, UnaryNode } from './ExpressionNode';
 export type { ExpressionNode } from './ExpressionNode';
 export { default as ListOfNumbers } from './ListOfNumbers';
 export { default as BitwiseOperation } from './BitwiseOperation';
+export type { OperatorOrder } from './operatorOrder';
+
+export type ParseOptions = {
+    /** The order in which operators are applied. Left to right by default. */
+    operatorOrder?: OperatorOrder;
+};
 
 interface IExpressionParserFactory {
     canCreate: (input: string) => boolean;
-    create: (input: string) => Expression;
+    create: (input: string, options: ParseOptions) => Expression;
 };
 
 class ExpressionParser {
@@ -29,10 +37,10 @@ class ExpressionParser {
         return this.factories.some(f => f.canCreate(trimmed));
     };
 
-    parse (input: string) : Expression | null {
+    parse (input: string, options: ParseOptions = {}) : Expression | null {
         const trimmed = input.replace(/^\s+|\s+$/, '');
         const factory = this.factories.find(f => f.canCreate(trimmed));
-        return factory ? factory.create(trimmed) : null;
+        return factory ? factory.create(trimmed, options) : null;
     };
 
     addFactory (factory: IExpressionParserFactory) {
@@ -74,9 +82,10 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
         return this.fullRegex.test(this.normalizeString(input));
     };
 
-    create (input: string) : Expression {
+    create (input: string, options: ParseOptions) : Expression {
         const normalizedString = this.normalizeString(input);
-        return new BitwiseOperation(normalizedString, new OperationParser(normalizedString).parse());
+        const root = new OperationParser(normalizedString, options.operatorOrder ?? DEFAULT_OPERATOR_ORDER).parse();
+        return new BitwiseOperation(normalizedString, root);
     };
 
     normalizeString (input : string): string {
@@ -88,18 +97,20 @@ const OPERATOR = /<<|>>>|>>|\||&|\^|\+|\*|\/|-/y;
 const NUMBER = /-?[bxlsua-f0-9]+/iy;
 
 /**
- * Parses an operation such as `1|(2&~3)`. Operators are applied left-to-right,
- * so each operator takes everything before it as its left operand. Brackets group a part of the expression to compute first.
+ * Parses an operation such as `1|(2&~3)`. Operators are applied in the given order (see {@link OperatorOrder}).
+ * Brackets group a part of the expression to compute first, whatever the order.
  *
  *     operation := term (operator term)*
  *     term      := "~" term | "(" operation ")" | number
  */
 class OperationParser {
     private readonly text: string;
+    private readonly order: OperatorOrder;
     private pos = 0;
 
-    constructor(text: string) {
+    constructor(text: string, order: OperatorOrder) {
         this.text = text;
+        this.order = order;
     }
 
     parse() : ExpressionNode {
@@ -116,17 +127,18 @@ class OperationParser {
     }
 
     private parseOperation() : ExpressionNode {
-        let root = this.parseTerm();
+        const first = this.parseTerm();
+        const steps : OperatorStep[] = [];
 
         while (this.pos < this.text.length && this.peek() !== ')') {
             const operator = this.match(OPERATOR);
             if (operator === null)
                 throw new Error(`Operator is missing before ${this.textOfNextTerm()}`);
 
-            root = new BinaryNode(root, operator, this.parseTerm());
+            steps.push({ operator, operand: this.parseTerm() });
         }
 
-        return root;
+        return buildTree(first, steps, this.order);
     }
 
     private parseTerm() : ExpressionNode {

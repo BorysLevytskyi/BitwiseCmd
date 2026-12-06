@@ -30,6 +30,17 @@ describe('AppState', () => {
         expect(listener).toHaveBeenCalledTimes(1);
     });
 
+    it('applies operators left to right unless C precedence was chosen', () => {
+        expect(new AppState(persisted, 'stage').operatorOrder).toBe('left-to-right');
+        expect(new AppState({ ...persisted, operatorOrder: 'nonsense' }, 'stage').operatorOrder).toBe('left-to-right');
+
+        const state = new AppState({ ...persisted, operatorOrder: 'c' }, 'stage');
+        expect(state.operatorOrder).toBe('c');
+
+        state.setOperatorOrder('left-to-right');
+        expect(state.getPersistData().operatorOrder).toBe('left-to-right');
+    });
+
     it('getSnapshot() changes on every change', () => {
         const state = new AppState(persisted, 'stage');
         const before = state.getSnapshot();

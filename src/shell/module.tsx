@@ -45,6 +45,8 @@ export function shellCommands(appState: AppState, cmd: CmdShell): CommandDefinit
         { match: '-annotate:off', run: () => appState.toggleAnnotateTypes(false) },
         { match: '-em:off', run: () => appState.toggleEmphasizeBytes(false) },
         { match: '-em:on', run: () => appState.toggleEmphasizeBytes(true) },
+        { match: '-precedence:on', run: () => appState.setOperatorOrder('c') },
+        { match: '-precedence:off', run: () => appState.setOperatorOrder('left-to-right') },
         { match: "-max", run: () => <TextResultView text={`Int32 ${INT32_MAX_VALUE}\nInt64 ${INT64_MAX_VALUE}`} /> },
         {
             match: "donate",
