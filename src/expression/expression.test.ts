@@ -418,15 +418,50 @@ describe("remainder", () => {
     });
 });
 
-// Known bugs: when a bug is found, add a test here that expects the right result, as `it.fails`.
-// `it.fails` passes while the test fails; once the bug is fixed, turn its test into a normal `it`.
-describe("known bugs", () => {
+describe("unsigned division", () => {
 
-    // Division reads the highest bit of unsigned operands as a sign: 4294967295u/10u gives 0.
-    it.fails("divides unsigned operands as unsigned", () => {
-        const actual = (parser.parse("4294967295u/10u") as BitwiseOperation).evaluate().value.toString();
+    const evaluate = (input: string) => (parser.parse(input) as BitwiseOperation).evaluate().value;
 
-        expect(actual).toBe("429496729");
-        expect(actual).toBe(String(Math.trunc((4294967295 >>> 0) / 10)));
+    // The highest bit of an unsigned operand is part of the number, not a sign.
+    // [input, dividend, divisor, quotient]
+    it.each([
+        ["200ub/10ub", 200, 10, "20"],
+        ["100ub/200ub", 100, 200, "0"],
+        ["255ub/128ub", 255, 128, "1"],
+        ["255ub/1ub", 255, 1, "255"],
+        ["0xffffus/0x100us", 0xffff, 0x100, "255"],
+        ["65535us/65535us", 65535, 65535, "1"],
+        ["4294967295u/10u", 4294967295, 10, "429496729"],
+        ["4294967295u/2147483648u", 4294967295, 2147483648, "1"],
+        ["2147483648u/3u", 2147483648, 3, "715827882"],
+    ])("%s", (input, a, b, expected) => {
+        const actual = evaluate(input);
+
+        expect(actual.toString()).toBe(expected);
+        expect(actual.toString()).toBe(String(Math.trunc(a / b)));
+        expect(actual.signed).toBe(false);
+    });
+
+    it("divides unsigned 64-bit operands", () => {
+        const actual = evaluate("18446744073709551615ul/10ul");
+
+        expect(actual.toString()).toBe("1844674407370955161");
+        expect(actual.value).toBe(BigInt.asUintN(64, BigInt("18446744073709551615")) / BigInt(10));
+        expect(actual.maxBitSize).toBe(64);
+        expect(actual.signed).toBe(false);
+    });
+
+    it("still divides signed operands as signed", () => {
+        const actual = evaluate("-200/10");
+
+        expect(actual.toString()).toBe("-20");
+        expect(actual.toString()).toBe(String(Math.trunc(-200 / 10)));
+    });
+
+    it("throws for unsigned division by zero", () => {
+        expect(() => evaluate("200ub/0ub")).toThrow("Division by zero");
     });
 });
+
+// Known bugs: when a bug is found, add a test here that expects the right result, as `it.fails`.
+// `it.fails` passes while the test fails; once the bug is fixed, turn its test into a normal `it`.

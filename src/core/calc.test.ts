@@ -181,6 +181,28 @@ describe('calc.div', () => {
     it('division by zero throws', () => {
         expect(() => calc.div(Integer.int(1), Integer.int(0))).toThrow();
     });
+
+    it('reads unsigned operands as unsigned', () => {
+        const actual = calc.div(Integer.unsigned(4294967295, 32), Integer.unsigned(10, 32));
+
+        expect(actual.value.toString()).toBe('429496729');
+        expect(actual.num()).toBe(Math.trunc((0xffffffff >>> 0) / 10));
+        expect(actual.signed).toBe(false);
+    });
+
+    it('reads an unsigned divisor with the highest bit set as unsigned', () => {
+        const actual = calc.div(Integer.unsigned(100, 8), Integer.unsigned(200, 8));
+
+        expect(actual.num()).toBe(0);
+        expect(actual.num()).toBe(Math.trunc(100 / 200));
+    });
+
+    it('reads 64-bit unsigned operands as unsigned', () => {
+        const actual = calc.div(new Integer(UINT64_MAX_VALUE, 64, false), new Integer(BigInt(10), 64, false));
+
+        expect(actual.value.toString()).toBe('1844674407370955161');
+        expect(actual.value).toBe(BigInt.asUintN(64, UINT64_MAX_VALUE) / BigInt(10));
+    });
 });
 
 describe('calc.mod', () => {
@@ -465,6 +487,13 @@ describe("calc.engine.", () => {
 
         // division by zero
         expect(() => calc.engine.div("0001", "0000")).toThrow();
+
+        // unsigned: 1111 is 15 and 1000 is 8, not -1 and -8
+        expect(calc.engine.div("1111", "0010", false)).toBe("0111"); // 15/2=7
+        expect(calc.engine.div("1111", "0010", false)).toBe(Math.trunc(15 / 2).toString(2).padStart(4, '0'));
+        expect(calc.engine.div("0011", "1000", false)).toBe("0000"); // 3/8=0
+        expect(calc.engine.div("0011", "1000", false)).toBe(Math.trunc(3 / 8).toString(2).padStart(4, '0'));
+        expect(() => calc.engine.div("1111", "0000", false)).toThrow('Division by zero');
     });
 
     it("mod", () => {
