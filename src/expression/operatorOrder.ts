@@ -22,7 +22,7 @@ export function isOperatorOrder(value: unknown): value is OperatorOrder {
 
 /** C precedence of binary operators: a higher number binds tighter. `>>>` is placed with the other shifts, as in Java. */
 const C_PRECEDENCE: Record<string, number> = {
-    '*': 5, '/': 5,
+    '*': 5, '/': 5, '%': 5,
     '+': 4, '-': 4,
     '<<': 3, '>>': 3, '>>>': 3,
     '&': 2,

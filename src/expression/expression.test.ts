@@ -40,7 +40,7 @@ describe("expression parser", () => {
         expect(expr.children[1]?.value.toString()).toBe('2863311360');
     })
 
-    it.each([["23 + 34", "+"], ["23 * 34", "*"], ["23 / 34", "/"], ["23 - 34", "-"]])("parses %s", (input, operator) => {
+    it.each([["23 + 34", "+"], ["23 * 34", "*"], ["23 / 34", "/"], ["23 % 34", "%"], ["23 - 34", "-"]])("parses %s", (input, operator) => {
         const expr = parser.parse(input) as BitwiseOperation;
 
         const root = expr.root as BinaryNode;
@@ -371,5 +371,62 @@ describe("shift by a negative count", () => {
     });
 });
 
+describe("remainder", () => {
+
+    const evaluate = (input: string) => (parser.parse(input) as BitwiseOperation).evaluate().value;
+
+    // [input, left-to-right grouping in JavaScript, remainder]
+    it.each([
+        ["7%3", "7%3", "1"],
+        ["6%3", "6%3", "0"],
+        ["-7%3", "-7%3", "-1"],
+        ["7%-3", "7%-3", "1"],
+        ["-7%-3", "-7%-3", "-1"],
+        ["0xff%0b1000", "0xff%0b1000", "7"],
+        ["2147483647%10", "2147483647%10", "7"],
+        ["-2147483648%10", "-2147483648%10", "-8"],
+        ["17%5|8", "(17%5)|8", "10"],
+        ["1+7%4", "(1+7)%4", "0"],
+        ["100%7*3", "(100%7)*3", "6"],
+        ["~7%3", "~7%3", "-2"],
+        ["1+(7%4)", "1+(7%4)", "4"],
+    ])("%s", (input, js, expected) => {
+        const actual = evaluate(input).toString();
+
+        expect(actual).toBe(expected);
+        expect(actual).toBe(String(eval(js)));
+    });
+
+    it("uses 64 bits for 64-bit operands", () => {
+        const actual = evaluate("-9223372036854775808l%10l");
+
+        expect(actual.toString()).toBe("-8");
+        expect(actual.toString()).toBe(String(BigInt.asIntN(64, BigInt("-9223372036854775808") % BigInt(10))));
+        expect(actual.maxBitSize).toBe(64);
+    });
+
+    it("reads unsigned operands as unsigned", () => {
+        const actual = evaluate("4294967295u%10u");
+
+        expect(actual.toString()).toBe("5");
+        expect(actual.toString()).toBe(String((4294967295 >>> 0) % 10));
+        expect(actual.signed).toBe(false);
+    });
+
+    it("throws for remainder by zero", () => {
+        expect(() => evaluate("5%0")).toThrow("Division by zero");
+    });
+});
+
 // Known bugs: when a bug is found, add a test here that expects the right result, as `it.fails`.
 // `it.fails` passes while the test fails; once the bug is fixed, turn its test into a normal `it`.
+describe("known bugs", () => {
+
+    // Division reads the highest bit of unsigned operands as a sign: 4294967295u/10u gives 0.
+    it.fails("divides unsigned operands as unsigned", () => {
+        const actual = (parser.parse("4294967295u/10u") as BitwiseOperation).evaluate().value.toString();
+
+        expect(actual).toBe("429496729");
+        expect(actual).toBe(String(Math.trunc((4294967295 >>> 0) / 10)));
+    });
+});

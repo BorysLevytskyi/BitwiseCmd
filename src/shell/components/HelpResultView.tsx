@@ -66,6 +66,7 @@ function HelpResultView() {
                         <li><code>-</code> — subtraction</li>
                         <li><code>*</code> — multiplication</li>
                         <li><code>/</code> — division (truncates toward zero*)</li>
+                        <li><code>%</code> — remainder (has the sign of the dividend, as in C and JavaScript)</li>
                     </ul>
                     <div className='important-note'>
                         <FontAwesomeIcon icon={faCircleExclamation} size='lg'/> By default, <a target='_blank' href='https://en.cppreference.com/w/c/language/operator_precedence' rel="noreferrer">operator precedence</a> is IGNORED and operators are executed <strong>left-to-right</strong>. To apply them by C precedence instead, turn on <strong>C Operator Precedence</strong> in <CommandLink text="settings" />. Use brackets to compute a part of an expression first: <code><CommandLink text="12 & (5 | 3)" /></code>.

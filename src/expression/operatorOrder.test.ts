@@ -24,6 +24,9 @@ describe("operator order", () => {
         ["1<<2+3", "(1<<2)+3", "1<<(2+3)", "32"],
         ["8&12|1<<4", "((8&12)|1)<<4", "(8&12)|(1<<4)", "24"],
         ["2*3-8/2", "((2*3)-8)/2", "(2*3)-(8/2)", "2"],
+        ["1+7%4", "(1+7)%4", "1+(7%4)", "4"],
+        ["17%5|8", "(17%5)|8", "(17%5)|8", "10"],
+        ["1<<9%4", "(1<<9)%4", "1<<(9%4)", "2"],
         ["~1&~2|4", "(~1&~2)|4", "(~1&~2)|4", "-4"],
     ])("groups %s", (input, leftToRight, c, cValue) => {
         expect(parse(input, 'left-to-right').toString()).toBe(leftToRight);
@@ -31,17 +34,20 @@ describe("operator order", () => {
         const expr = parse(input, 'c');
         expect(expr.toString()).toBe(c);
         expect(expr.evaluate().value.toString()).toBe(cValue);
+        expect(expr.evaluate().value.toString()).toBe(String(eval(input)));
     });
 
     it("applies operators of the same precedence left to right", () => {
         expect(parse("16-4-2", 'c').toString()).toBe("(16-4)-2");
         expect(parse("64/4*2", 'c').toString()).toBe("(64/4)*2");
+        expect(parse("100%7*3", 'c').toString()).toBe("(100%7)*3");
+        expect(parse("100*7%3", 'c').toString()).toBe("(100*7)%3");
         expect(parse("1<<4>>2>>>1", 'c').toString()).toBe("((1<<4)>>2)>>>1");
     });
 
     it("matches the JavaScript engine with C precedence", () => {
         // JavaScript uses the same precedence as C for these operators.
-        const inputs = ["5|3&6^1", "1+2*3<<1", "100-3*4&0xff", "7^3|8&12", "1<<3+1|2", "255&15<<2^9"];
+        const inputs = ["5|3&6^1", "1+2*3<<1", "100-3*4&0xff", "7^3|8&12", "1<<3+1|2", "255&15<<2^9", "1+7%4", "100%7*3", "-17%5+1", "1<<9%4|1", "0xff%13^7"];
 
         for (const input of inputs)
             expect(parse(input, 'c').evaluate().value.toString()).toBe(String(eval(input)));
@@ -84,7 +90,7 @@ describe("operator order", () => {
     });
 
     it("matches the JavaScript engine with brackets and C precedence", () => {
-        const inputs = ["(5|3)&6^1", "1+2*(3<<1)", "(100-3)*4&0xff", "7^(3|8)&12", "~(1<<3)+1|2"];
+        const inputs = ["(5|3)&6^1", "1+2*(3<<1)", "(100-3)*4&0xff", "7^(3|8)&12", "~(1<<3)+1|2", "(1+7)%4", "100%(7*3)", "~(17%5)", "(0xff%13)^7"];
 
         for (const input of inputs)
             expect(parse(input, 'c').evaluate().value.toString()).toBe(String(eval(input)));

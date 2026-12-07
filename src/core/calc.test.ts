@@ -183,6 +183,70 @@ describe('calc.div', () => {
     });
 });
 
+describe('calc.mod', () => {
+    it.each([
+        // [dividend, divisor, remainder]
+        [7, 3, 1],
+        [6, 3, 0],
+        [0, 5, 0],
+        [2, 5, 2],
+        [-7, 3, -1],
+        [7, -3, 1],
+        [-7, -3, -1],
+        [2147483647, 10, 7],
+        [-2147483648, 10, -8],
+        [-2147483648, -1, 0],
+    ])('%i %% %i is %i with 32-bit numbers', (a, b, expected) => {
+        const actual = calc.mod(Integer.int(a), Integer.int(b));
+
+        expect(actual.num()).toBe(expected);
+        expect(actual.num()).toBe((a % b) | 0);
+        expect(actual.maxBitSize).toBe(32);
+    });
+
+    it('64-bit remainder', () => {
+        const actual = calc.mod(new Integer(INT64_MIN_VALUE, 64), Integer.long(10));
+
+        expect(actual.value.toString()).toBe('-8');
+        expect(actual.value).toBe(BigInt.asIntN(64, INT64_MIN_VALUE % BigInt(10)));
+        expect(actual.maxBitSize).toBe(64);
+    });
+
+    it('promotes to the larger operand size', () => {
+        const actual = calc.mod(Integer.int(-8), Integer.long(3));
+
+        expect(actual.maxBitSize).toBe(64);
+        expect(actual.num()).toBe(-2);
+        expect(actual.num()).toBe(-8 % 3);
+    });
+
+    it('reads unsigned operands as unsigned', () => {
+        const actual = calc.mod(Integer.unsigned(4294967295, 32), Integer.unsigned(10, 32));
+
+        expect(actual.value.toString()).toBe('5');
+        expect(actual.num()).toBe((0xffffffff >>> 0) % 10);
+        expect(actual.signed).toBe(false);
+    });
+
+    it('reads 64-bit unsigned operands as unsigned', () => {
+        const actual = calc.mod(new Integer(UINT64_MAX_VALUE, 64, false), new Integer(BigInt(10), 64, false));
+
+        expect(actual.value.toString()).toBe('5');
+        expect(actual.value).toBe(BigInt.asUintN(64, UINT64_MAX_VALUE) % BigInt(10));
+    });
+
+    it('remainder by zero throws', () => {
+        expect(() => calc.mod(Integer.int(1), Integer.int(0))).toThrow('Division by zero');
+    });
+
+    it('is the % operator of calc.operation', () => {
+        const actual = calc.operation(Integer.int(17), '%', Integer.int(5));
+
+        expect(actual.num()).toBe(2);
+        expect(actual.num()).toBe(17 % 5);
+    });
+});
+
 describe('calc.lshift', () => {
 
     it("respects bit size", () => {
@@ -401,6 +465,30 @@ describe("calc.engine.", () => {
 
         // division by zero
         expect(() => calc.engine.div("0001", "0000")).toThrow();
+    });
+
+    it("mod", () => {
+        // 4-bit signed: [bin1, bin2, a, b, remainder]
+        const cases: [string, string, number, number, string][] = [
+            ["0111", "0011", 7, 3, "0001"],   // 7%3=1
+            ["0110", "0011", 6, 3, "0000"],   // 6%3=0
+            ["1001", "0011", -7, 3, "1111"],  // -7%3=-1
+            ["0111", "1101", 7, -3, "0001"],  // 7%-3=1
+            ["1000", "1111", -8, -1, "0000"], // -8%-1=0
+        ];
+
+        for (const [bin1, bin2, a, b, expected] of cases) {
+            const actual = calc.engine.mod(bin1, bin2);
+            expect(actual).toBe(expected);
+            expect(actual).toBe(((a % b) & 0xf).toString(2).padStart(4, '0'));
+        }
+
+        // unsigned: 1111 is 15, not -1
+        expect(calc.engine.mod("1111", "0100", false)).toBe("0011");
+        expect(calc.engine.mod("1111", "0100", false)).toBe((15 % 4).toString(2).padStart(4, '0'));
+
+        // remainder by zero
+        expect(() => calc.engine.mod("0001", "0000")).toThrow('Division by zero');
     });
 
     it("add", () => {
