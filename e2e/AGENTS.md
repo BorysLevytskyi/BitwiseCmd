@@ -61,7 +61,7 @@ Failure screenshots and logs go to `e2e/artifacts/` (git-ignored, uploaded by CI
   - `MainPage.getResults()` returns result blocks as `ExpressionResultObject` instances.
   - `ExpressionResultObject.shouldBe(expected)` compares parsed table rows to expected shapes.
   - `resultTableReader` collects cells, using `data-test-name` if present, otherwise the first CSS class as the key; cells and rows (such as the bit ruler) with `data-test-name="ignore"` are skipped.
-  - The bit ruler (bit positions above the bits) is on by default. Open with `-ruler:off` or `-ruler:on` to set it.
+  - The bit ruler (bit positions above the bits) is off by default. Open with `-ruler:on` or `-ruler:off` to set it.
 
 ### Assertions
 

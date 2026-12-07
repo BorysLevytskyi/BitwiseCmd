@@ -13,7 +13,7 @@ describe('bit ruler', () => {
         await MainPage.open(['-annotate:off', '-em:off']);
     });
 
-    afterAll(async () => await MainPage.executeExpression('-ruler:on'));
+    afterAll(async () => await MainPage.executeExpression('-ruler:off'));
 
     it('shows the position of each bit above the result, and the result is read without it', async () => {
         await MainPage.executeExpression('-ruler:on');
