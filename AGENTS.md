@@ -34,6 +34,9 @@ Examples
 Testing
 - After changing styles, verify all themes (Light/Dark/Midnight/Graphite/Oceanic/Spectrum/Pastel/Bladerunner) render legibly, at desktop and phone widths, and that component CSS contains no theme-specific selectors.
 
+Unit Tests
+- Unit tests that check expression or operation results assert the hand-computed value and also compare it with the JavaScript engine. The full rule is in `.claude/rules/unit-tests.md`.
+
 
 E2E Tests
 - End-to-end UI tests live in `e2e/` (WebdriverIO, separate `package.json`). See `e2e/AGENTS.md`.

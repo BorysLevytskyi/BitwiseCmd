@@ -41,6 +41,7 @@ const calc = {
             case "-": return this.sub(op1, op2);
             case "*": return this.mul(op1, op2);
             case "/": return this.div(op1, op2);
+            case "%": return this.mod(op1, op2);
             default: throw new Error(operator + " operator is not supported");
         }
     },
@@ -100,6 +101,12 @@ const calc = {
     
     div (num1: Integer, num2: Integer) : Integer {
         return this._executeForTwoOperands(num1, num2, this.engine.div);
+    },
+
+    mod (num1: Integer, num2: Integer) : Integer {
+        // Unsigned operands are read as unsigned: their highest bit is not a sign.
+        const signed = equalizeSize(num1, num2)[0].signed;
+        return this._executeForTwoOperands(num1, num2, (bin1, bin2) => this.engine.mod(bin1, bin2, signed));
     },
 
     add(num1: Integer, num2: Integer) : Integer {
@@ -277,6 +284,26 @@ const calc = {
 
             const modulo = (BigInt(1) << BigInt(len));
             const wrapped = (((quotient % modulo) + modulo) % modulo);
+            return wrapped.toString(2).padStart(len, '0');
+        },
+        mod (this: void, bin1: string, bin2: string, signed = true) : string {
+            checkSameLength(bin1, bin2);
+            const len = bin1.length;
+
+            const toBigInt = (bin: string) => signed && bin[0] === '1'
+                ? -BigInt('0b' + calc.engine.applyTwosComplement(bin))
+                : BigInt('0b' + bin);
+
+            const a = toBigInt(bin1);
+            const b = toBigInt(bin2);
+            if (b === BigInt(0))
+                throw new Error('Division by zero');
+
+            // BigInt remainder has the sign of the dividend, as in C and JavaScript
+            const remainder = a % b;
+
+            const modulo = (BigInt(1) << BigInt(len));
+            const wrapped = (((remainder % modulo) + modulo) % modulo);
             return wrapped.toString(2).padStart(len, '0');
         },
         flipBit(bin: string, bitIndex : number) : string {
