@@ -1,3 +1,8 @@
+/* Fonts bundled with the app (SIL Open Font License 1.1): Barlow Condensed for the logo, JetBrains Mono for numbers and expressions */
+@import '@fontsource/barlow-condensed/latin-800.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-700.css';
+
 /* Theme bundles */
 @import './theme-light.css';
 @import './theme-dark.css';
@@ -10,15 +15,20 @@
 @import './theme.css';
 
 /* Font Awesome 7 makes icons fixed-width (1.25em) by default; keep the natural widths used before v7. */
-:root { --fa-width: auto; }
+:root {
+    --fa-width: auto;
+    --mono-font: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --bit-spacing: 3px;
+}
 
 html { height: 100%; }
 body { padding: 0; margin: 0; height: 100%; overflow: hidden; }
 
 h1 {
-    font-family: Impact, Verdana, sans-serif;
+    font-family: "Barlow Condensed", Impact, sans-serif;
     text-transform: uppercase;
-    font-weight: lighter;
+    font-weight: 800;
+    letter-spacing: 0.01em;
 }
 
 button {
@@ -104,10 +114,11 @@ button {
 
 /* Results */
 #view { padding: 10px; }
-#output { padding: 30px; }
+/* Results line up with the input above them */
+#output { padding: 30px 0; }
 
 .result {
-    margin: 10px 10px 30px;
+    margin: 10px 0 30px;
 
     & .input { margin-bottom: 10px; }
     & .content { padding-left: 10px; }
@@ -134,6 +145,7 @@ button {
     margin-right: 0;
     padding: 0;
     visibility: hidden;
+    border-radius: 6px;
 
     /* Each icon sits in a box of the same size, centered on the row */
     &:is(a, button),
@@ -147,18 +159,38 @@ button {
     /* Glyphs differ in width; a fixed width keeps the gaps between the icons even */
     & svg.svg-inline--fa { width: 1.25em; margin: 0; vertical-align: 0; }
 
-    &:hover { text-decoration: underline; background: none; }
+    /* A soft rounded backdrop in the icon's own color, so it suits every theme */
+    &:hover { text-decoration: none; background: color-mix(in srgb, currentColor 15%, transparent); }
 }
 
 .expression {
-    font-size: 1.7em;
-    font-family: monospace;
+    /* 1.7em × 13/16: the size results had when they used the plain monospace font, which browsers shrink to 13/16 */
+    font-size: var(--expression-font-size, 1.38em);
+    font-family: var(--mono-font);
 
-    & button { font-family: monospace; font-size: 0.9em; }
+    & button { font-family: var(--mono-font); font-size: 0.9em; }
     & .label { font-weight: bold; padding-right: 5px; text-align: right; }
-    & .bin { letter-spacing: 3px; }
+    & .bin { letter-spacing: var(--bit-spacing); }
+
+    /* Emphasize Bytes: a clear gap between the bytes of a binary string (and of the bit ruler above it) */
+    & .byte + .byte { margin-left: 0.6em; }
+
+    /* Bit positions above the binary digits, shown when the Bit Ruler setting is on */
+    /* A short row: the small numbers need little height, though each position is a full-size bit wide */
+    & .bit-ruler td { line-height: 0.6; padding-bottom: 0.15em; }
+    & .bit-ruler .bin { letter-spacing: 0; }
+
+    /* Each position takes the width of one bit and the spacing after it, so it sits right above its bit */
+    & .bit-index {
+        display: inline-block;
+        width: 1ch;
+        margin-right: var(--bit-spacing);
+        text-align: center;
+    }
+
+    /* Small, yet two digits still fit over one bit and its spacing */
+    & .bit-number { font-size: 0.55em; opacity: 0.6; }
     & .info { font-size: 0.9em; color: teal; }
-    & .byte { margin: 0 3px; }
     & .prefix { font-weight: normal; display: none; font-size: 0.9em; }
     & .other { font-size: 0.9em; }
     & .sign { text-align: right; padding-right: 5px; }
@@ -233,7 +265,8 @@ button {
 
 /* Utilities: keep after component rules so they win at equal specificity (e.g. .zero over .flipable) */
 .icon { margin-right: 5px; vertical-align: middle; }
-.mono { font-family: monospace; font-size: 1.3em; }
+/* 1.3em × 13/16, the size of the plain monospace font this replaced (see .expression) */
+.mono { font-family: var(--mono-font); font-size: var(--mono-font-size, 1.06em); }
 .hidden { display: none; }
 .expanded { display: block; }
 .collapsed { display: none; }

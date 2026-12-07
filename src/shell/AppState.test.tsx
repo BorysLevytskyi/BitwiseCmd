@@ -41,6 +41,18 @@ describe('AppState', () => {
         expect(state.getPersistData().operatorOrder).toBe('left-to-right');
     });
 
+    it('hides the bit ruler unless it was turned on', () => {
+        expect(new AppState(persisted, 'stage').showBitRuler).toBe(false);
+        expect(new AppState({ ...persisted, showBitRuler: true }, 'stage').showBitRuler).toBe(true);
+
+        const state = new AppState(persisted, 'stage');
+        state.toggleBitRuler();
+        expect(state.getPersistData().showBitRuler).toBe(true);
+
+        state.toggleBitRuler(false);
+        expect(state.getPersistData().showBitRuler).toBe(false);
+    });
+
     it('getSnapshot() changes on every change', () => {
         const state = new AppState(persisted, 'stage');
         const before = state.getSnapshot();

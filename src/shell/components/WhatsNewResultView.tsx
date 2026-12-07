@@ -15,6 +15,7 @@ const changelog: ChangelogEntry[] = [
         date: 'Dec 7th, 2026',
         isNew: true,
         content: <ul>
+            <li>New <strong>Bit Ruler</strong>: the position of each bit is shown above the binary digits of a result. Turn it on in <CommandLink text="settings" />.</li>
             <li>Expressions now support brackets: <code><CommandLink text="12 & (5 | 3)" /></code>, <code><CommandLink text="(12 & 10) | (5 ^ (3 & 6))" /></code>.
                 A part in brackets is shown as one row with its value. Click it to show or hide the steps that compute it.</li>
             <li>Operators can now be applied by C precedence: turn on <strong>C Operator Precedence</strong> in <CommandLink text="settings" />. By default they are still applied left to right.

@@ -67,6 +67,22 @@ export default function BinaryStringView(props: BinaryStringViewProps) {
     return <span className={className}>{emphasizeBytes ? splitIntoBytes(bits) : bits}</span>;
 }
 
+type BitRulerViewProps = {
+    /** The number of bits in the binary strings the ruler stands above. */
+    length: number;
+    emphasizeBytes?: boolean;
+};
+
+/** The position of each bit, counted from 0 on the right, laid out like the bits of a binary string of the same length. */
+export function BitRulerView({ length, emphasizeBytes }: BitRulerViewProps) {
+    const indexes = Array.from({ length }, (_, i) =>
+        <span key={i} className="bit-index">
+            <span className="bit-number">{length - 1 - i}</span>
+        </span>);
+
+    return <span className="bit-ruler-bits">{emphasizeBytes ? splitIntoBytes(indexes) : indexes}</span>;
+}
+
 function splitIntoBytes(bits: React.JSX.Element[]) {
     const bytes = [];
 

@@ -1,8 +1,10 @@
 export default {
     read: async function (table) {
         const rows = await table.$$('tr');
-        const parsed = await Promise.all(Array.from(rows).map((r) => this.readRow(r)));
-        return parsed;
+        // Rows marked "ignore", such as the bit ruler, are not part of the result.
+        const parsed = await Promise.all(Array.from(rows).map(async (r) =>
+            await r.getAttribute('data-test-name') === 'ignore' ? null : this.readRow(r)));
+        return parsed.filter((r) => r !== null);
     },
 
     readRow: async function (row) {

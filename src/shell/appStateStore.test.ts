@@ -8,6 +8,7 @@ describe('appStateStore.getPersistedData', () => {
 
         expect(data.uiTheme).toBe('dark');
         expect(data.centeredLayout).toBe(true);
+        expect(data.showBitRuler).toBe(false);
     });
 
     it('fills fields missing from data saved by older versions', () => {
@@ -20,6 +21,7 @@ describe('appStateStore.getPersistedData', () => {
         expect(data.annotateTypes).toBe(false);
         expect(data.cookieDisclaimerHidden).toBe(false);
         expect(data.centeredLayout).toBe(true);
+        expect(data.showBitRuler).toBe(false);
     });
 
     it('returns defaults when stored JSON is invalid', () => {

@@ -21,7 +21,8 @@ export type PersistedAppData = {
     dimExtraBits: boolean;
     cookieDisclaimerHidden: boolean,
     centeredLayout?: boolean,
-    operatorOrder?: string
+    operatorOrder?: string,
+    showBitRuler?: boolean
 }
 
 export type CommandResultView = {
@@ -56,6 +57,8 @@ export default class AppState {
     centeredLayout: boolean = true;
     /** The order in which the operators of an expression are applied. */
     operatorOrder: OperatorOrder = DEFAULT_OPERATOR_ORDER;
+    /** Whether bit positions are shown above the binary digits of each result. */
+    showBitRuler: boolean = false;
     /** Incremented on every change. Used as the snapshot for `useSyncExternalStore`. */
     revision: number = 0;
 
@@ -75,6 +78,7 @@ export default class AppState {
         this.cookieDisclaimerHidden = persistData.cookieDisclaimerHidden;
         this.centeredLayout = persistData.centeredLayout ?? true;
         this.operatorOrder = isOperatorOrder(persistData.operatorOrder) ? persistData.operatorOrder : DEFAULT_OPERATOR_ORDER;
+        this.showBitRuler = persistData.showBitRuler ?? false;
     }
 
     addCommandResult(input: string, view: ViewFactory) {
@@ -156,6 +160,11 @@ export default class AppState {
         this.triggerChanged('centeredLayout');
     }
 
+    toggleBitRuler(value?: boolean) {
+        this.showBitRuler = value ?? !this.showBitRuler;
+        this.triggerChanged('showBitRuler');
+    }
+
     setOperatorOrder(order: OperatorOrder) {
         if (this.operatorOrder === order)
             return;
@@ -194,7 +203,8 @@ export default class AppState {
             dimExtraBits: this.dimExtraBits,
             cookieDisclaimerHidden: this.cookieDisclaimerHidden,
             centeredLayout: this.centeredLayout,
-            operatorOrder: this.operatorOrder
+            operatorOrder: this.operatorOrder,
+            showBitRuler: this.showBitRuler
         }
     }
 };
