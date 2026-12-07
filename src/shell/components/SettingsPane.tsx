@@ -16,6 +16,7 @@ function SettingsPane(props : SettingsPaneProps) {
     const annotateTypes = useAppState(appState, s => s.annotateTypes);
     const centeredLayout = useAppState(appState, s => s.centeredLayout);
     const cPrecedence = useAppState(appState, s => s.operatorOrder === 'c');
+    const showBitRuler = useAppState(appState, s => s.showBitRuler);
 
     return <div id="settings" className='settings-container'>
         <div className="inner solid-border">
@@ -30,6 +31,18 @@ function SettingsPane(props : SettingsPaneProps) {
                     {cPrecedence
                         ? <>Operators are applied by C precedence: <code>1|2&amp;3</code> is <code>1|(2&amp;3)</code>.</>
                         : <>Operators are applied strictly left to right: <code>1|2&amp;3</code> is <code>(1|2)&amp;3</code>.</>}
+                </p>
+            </div>
+            <div className='setting'>
+                <button type="button" data-setting="bit-ruler" aria-pressed={showBitRuler}
+                    onClick={() => appState.toggleBitRuler()}>
+                    <FontAwesomeIcon size='xl' icon={showBitRuler ? faToggleOn : faToggleOff} /> Bit Ruler
+                </button>
+                <span className='new-label'>New</span>
+                <p className='description'>
+                    {showBitRuler
+                        ? "Bit positions are shown above the binary digits of each result."
+                        : "Bit positions are hidden."}
                 </p>
             </div>
             <div className='setting'>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import formatter from '../../core/formatter';
 import type { FlipBitEventArg as BitClickedEventArg } from '../../core/components/BinaryString';
-import BinaryStringView from '../../core/components/BinaryString';
+import BinaryStringView, { BitRulerView } from '../../core/components/BinaryString';
 import BitwiseResultViewModel from './BitwiseResultViewModel';
 import type { ExpressionRowModel } from './BitwiseResultViewModel';
 import type { Expression } from '../expression-interfaces';
@@ -20,10 +20,12 @@ type BitwiseResultViewProps = {
     expression: Expression;
     emphasizeBytes: boolean;
     annotateTypes: boolean,
-    dimExtraBits: boolean
+    dimExtraBits: boolean,
+    /** Shows the position of each bit above the binary digits. */
+    showBitRuler?: boolean
 }
 
-export default function BitwiseResultView({ expression, emphasizeBytes, annotateTypes, dimExtraBits }: BitwiseResultViewProps) {
+export default function BitwiseResultView({ expression, emphasizeBytes, annotateTypes, dimExtraBits, showBitRuler = false }: BitwiseResultViewProps) {
 
     // Edits (bit flips, sign changes, undo) replace an operand and produce a new expression.
     // The `expression` prop is never changed, so undo can return to it.
@@ -77,6 +79,11 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
     const groupIds = model.items.flatMap(r => r.groupId === undefined ? [] : [r.groupId]);
     const anyGroupOpen = groupIds.some(g => !closedGroups.has(g));
 
+    // The ruler spans the longest binary string. Rows are padded to finalMaxBits, but a value can need more bits than that.
+    const rulerLength = showBitRuler
+        ? Math.max(...model.items.map(r => formatter.numberToString(r.value.value, 'bin', finalMaxBits).length))
+        : 0;
+
     // Rows are shown when all groups that contain them are open. `i` stays the row's index in the model, which undo relies on.
     const visible = model.items
         .map((row, i) => ({ row, i }))
@@ -93,6 +100,15 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
                 </button>
             </ResultAction>}
         <table className={css} style={maxDepth > 0 ? { '--group-depth': maxDepth } as React.CSSProperties : undefined}>
+            {showBitRuler ? <thead>
+                <tr className="bit-ruler" data-test-name="ignore">
+                    {maxDepth > 0 ? <td className="group-rails" /> : null}
+                    <td className="sign" />
+                    <td className="label" />
+                    <td className="bin"><BitRulerView length={rulerLength} emphasizeBytes={emphasizeBytes} /></td>
+                    <td colSpan={3} />
+                </tr>
+            </thead> : null}
             <tbody>
                 {visible.map(({ row: itm, i }, v) => {
                     const { operandIndex } = itm;

@@ -62,6 +62,17 @@ describe('shell commands', () => {
         expect(appState.annotateTypes).toBe(false);
     });
 
+    it('-ruler:off and -ruler:on hide and show the bit ruler', () => {
+        const { appState, run } = setup();
+        expect(appState.showBitRuler).toBe(true);
+
+        expect(run('-ruler:off')).toBeUndefined();
+        expect(appState.showBitRuler).toBe(false);
+
+        run('-ruler:on');
+        expect(appState.showBitRuler).toBe(true);
+    });
+
     it('-precedence:on and -precedence:off choose the operator order', () => {
         const { appState, run } = setup();
         expect(appState.operatorOrder).toBe('left-to-right');

@@ -59,7 +59,8 @@
         border-bottom: solid 1px var(--input-border-color);
         color: var(--input-text-color);
 
-        &::placeholder { color: var(--placeholder-color, inherit); }
+        /* The hint fades into the background, in the theme's placeholder color or its text color */
+        &::placeholder { color: var(--placeholder-color, inherit); opacity: 0.55; }
     }
 
     & .button {

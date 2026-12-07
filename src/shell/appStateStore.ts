@@ -15,7 +15,8 @@ const DEFAULT_DATA : PersistedAppData = {
     dimExtraBits: false,
     cookieDisclaimerHidden: false,
     centeredLayout: true,
-    operatorOrder: 'left-to-right'
+    operatorOrder: 'left-to-right',
+    showBitRuler: true
 }
 
 const appStateStore = {
