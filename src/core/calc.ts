@@ -100,7 +100,9 @@ const calc = {
     },
     
     div (num1: Integer, num2: Integer) : Integer {
-        return this._executeForTwoOperands(num1, num2, this.engine.div);
+        // Unsigned operands are read as unsigned: their highest bit is not a sign.
+        const signed = equalizeSize(num1, num2)[0].signed;
+        return this._executeForTwoOperands(num1, num2, (bin1, bin2) => this.engine.div(bin1, bin2, signed));
     },
 
     mod (num1: Integer, num2: Integer) : Integer {
@@ -263,48 +265,13 @@ const calc = {
             const negB = calc.engine.applyTwosComplement(bin2);
             return calc.engine.add(bin1, negB);
         },
-        div (this: void, bin1: string, bin2: string) : string {
-            checkSameLength(bin1, bin2);
-            const len = bin1.length;
-
-            const toSignedBigInt = (bin: string) => {
-                if (bin[0] === '1') {
-                    const mag = BigInt('0b' + calc.engine.applyTwosComplement(bin));
-                    return -mag;
-                }
-                return BigInt('0b' + bin);
-            };
-
-            const a = toSignedBigInt(bin1);
-            const b = toSignedBigInt(bin2);
-            if (b === BigInt(0))
-                throw new Error('Division by zero');
-
-            const quotient = a / b; // BigInt division truncates toward zero
-
-            const modulo = (BigInt(1) << BigInt(len));
-            const wrapped = (((quotient % modulo) + modulo) % modulo);
-            return wrapped.toString(2).padStart(len, '0');
+        div (this: void, bin1: string, bin2: string, signed = true) : string {
+            // BigInt division truncates toward zero
+            return divide(bin1, bin2, signed, (a, b) => a / b);
         },
         mod (this: void, bin1: string, bin2: string, signed = true) : string {
-            checkSameLength(bin1, bin2);
-            const len = bin1.length;
-
-            const toBigInt = (bin: string) => signed && bin[0] === '1'
-                ? -BigInt('0b' + calc.engine.applyTwosComplement(bin))
-                : BigInt('0b' + bin);
-
-            const a = toBigInt(bin1);
-            const b = toBigInt(bin2);
-            if (b === BigInt(0))
-                throw new Error('Division by zero');
-
             // BigInt remainder has the sign of the dividend, as in C and JavaScript
-            const remainder = a % b;
-
-            const modulo = (BigInt(1) << BigInt(len));
-            const wrapped = (((remainder % modulo) + modulo) % modulo);
-            return wrapped.toString(2).padStart(len, '0');
+            return divide(bin1, bin2, signed, (a, b) => a % b);
         },
         flipBit(bin: string, bitIndex : number) : string {
             const bit = bin[bitIndex];
@@ -361,6 +328,28 @@ function nextPowOfTwo(num: number) : number {
 function shiftCount(num: Integer, count: JsNumber) : number {
     const size = BigInt(num.maxBitSize);
     return Number(((BigInt(count) % size) + size) % size);
+}
+
+/**
+ * Applies a division-like `operation` to two binary strings of the same length and wraps the result to that length.
+ * When `signed` is false, the highest bit is part of the number, not its sign.
+ */
+function divide(bin1: string, bin2: string, signed: boolean, operation: (a: bigint, b: bigint) => bigint) : string {
+    checkSameLength(bin1, bin2);
+    const len = bin1.length;
+
+    const toBigInt = (bin: string) => signed && bin[0] === '1'
+        ? -BigInt('0b' + calc.engine.applyTwosComplement(bin))
+        : BigInt('0b' + bin);
+
+    const a = toBigInt(bin1);
+    const b = toBigInt(bin2);
+    if (b === BigInt(0))
+        throw new Error('Division by zero');
+
+    const modulo = BigInt(1) << BigInt(len);
+    const wrapped = ((operation(a, b) % modulo) + modulo) % modulo;
+    return wrapped.toString(2).padStart(len, '0');
 }
 
 function equalizeSize(n1: Integer, n2: Integer) : [Integer, Integer] {

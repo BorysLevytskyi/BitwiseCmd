@@ -12,7 +12,7 @@ type ChangelogEntry = {
 // Newest first.
 const changelog: ChangelogEntry[] = [
     {
-        date: 'Dec 5th, 2026',
+        date: 'Dec 7th, 2026',
         isNew: true,
         content: <ul>
             <li>Expressions now support brackets: <code><CommandLink text="12 & (5 | 3)" /></code>, <code><CommandLink text="(12 & 10) | (5 ^ (3 & 6))" /></code>.
@@ -25,7 +25,8 @@ const changelog: ChangelogEntry[] = [
             <li>Fixed bugs:
                 subtracting zero no longer fails with an error: <code><CommandLink text="30 - 0" /></code> (<a href="https://github.com/BorysLevytskyi/BitwiseCmd/issues/107">#107</a>);
                 an operation on two unsigned numbers now gives an unsigned result instead of a negative one: <code><CommandLink text="0xd500us | 0x27us" /></code> (<a href="https://github.com/BorysLevytskyi/BitwiseCmd/issues/72">#72</a>);
-                a shift by a negative count no longer fails with an error and, as in JavaScript, uses only the low bits of the count: <code><CommandLink text="1 << -1" /></code> (<a href="https://github.com/BorysLevytskyi/BitwiseCmd/issues/108">#108</a>).</li>
+                a shift by a negative count no longer fails with an error and, as in JavaScript, uses only the low bits of the count: <code><CommandLink text="1 << -1" /></code> (<a href="https://github.com/BorysLevytskyi/BitwiseCmd/issues/108">#108</a>);
+                dividing unsigned numbers now reads their highest bit as part of the number, not as a sign: <code><CommandLink text="4294967295u / 10u" /></code> is <code>429496729</code>, not <code>0</code>.</li>
         </ul>
     },
     {
