@@ -15,7 +15,7 @@ const changelog: ChangelogEntry[] = [
         date: 'Dec 7th, 2026',
         isNew: true,
         content: <ul>
-            <li>A refreshed look: a new logo font, a clearer monospace font for numbers, a small gap between every four bits, and results lined up with the input.</li>
+            <li>A refreshed look: a new logo font, a clearer monospace font for numbers, a wider gap between bytes when <strong>Emphasize Bytes</strong> is on, and results lined up with the input.</li>
             <li>New <strong>Bit Ruler</strong>: the position of each bit is shown above the binary digits of a result. Turn it off or on in <CommandLink text="settings" />.</li>
             <li>Expressions now support brackets: <code><CommandLink text="12 & (5 | 3)" /></code>, <code><CommandLink text="(12 & 10) | (5 ^ (3 & 6))" /></code>.
                 A part in brackets is shown as one row with its value. Click it to show or hide the steps that compute it.</li>

@@ -217,18 +217,19 @@ describe('BitwiseResultView bit ruler', () => {
         expect(container.querySelector('tr.bit-ruler td.group-rails')).not.toBeNull();
     });
 
-    it('groups positions like the bits: a gap before every four bits, and bytes when they are emphasized', () => {
-        const nibbleStarts = (container: HTMLElement, selector: string) =>
-            Array.from(container.querySelectorAll(selector)).map(e => e.classList.contains('nibble-start'));
+    it('splits positions into bytes like the bits only when bytes are emphasized', () => {
+        const bytesOf = (container: HTMLElement, selector: string) =>
+            Array.from(container.querySelectorAll(selector)).map(b => b.querySelectorAll('.bit-index, span.one, span.zero').length);
 
+        // 200 ^ 85 needs 8 bits: one ungrouped run without emphasis.
         const plain = renderWithRuler('200^85', true).container;
-        expect(nibbleStarts(plain, 'tr.bit-ruler .bit-index')).toEqual([false, false, false, false, true, false, false, false]);
-        expect(nibbleStarts(plain, 'tr.row-with-bits td.bin span.one, tr.row-with-bits td.bin span.zero').slice(0, 8))
-            .toEqual([false, false, false, false, true, false, false, false]);
+        expect(plain.querySelectorAll('.byte')).toHaveLength(0);
+        expect(plain.querySelectorAll('tr.bit-ruler .bit-index')).toHaveLength(8);
 
-        // 0x1ff needs 9 bits; with emphasized bytes it is padded to 16 and the bytes are set apart, so only the middle of each byte gets a gap.
+        // 0x1ff needs 9 bits; with emphasized bytes it is padded to 16 and split into two bytes, in the ruler and in each row.
         const bytes = renderWithRuler('0x1ff', true, true).container;
-        expect(bytes.querySelectorAll('tr.bit-ruler .byte')).toHaveLength(2);
-        expect(nibbleStarts(bytes, 'tr.bit-ruler .bit-index').map((s, i) => s ? i : -1).filter(i => i >= 0)).toEqual([4, 12]);
+        expect(bytesOf(bytes, 'tr.bit-ruler .byte')).toEqual([8, 8]);
+        expect(bytesOf(bytes, 'tr.row-with-bits td.bin .byte')).toEqual([8, 8]);
+        expect(positions(bytes).slice(7, 9)).toEqual(['8', '7']);
     });
 });

@@ -172,8 +172,8 @@ button {
     & .label { font-weight: bold; padding-right: 5px; text-align: right; }
     & .bin { letter-spacing: var(--bit-spacing); }
 
-    /* A small gap before every group of four bits, counted from the right */
-    & .nibble-start { margin-left: 0.3em; }
+    /* Emphasize Bytes: a clear gap between the bytes of a binary string (and of the bit ruler above it) */
+    & .byte + .byte { margin-left: 0.6em; }
 
     /* Bit positions above the binary digits, shown when the Bit Ruler setting is on */
     /* A short row: the small numbers need little height, though each position is a full-size bit wide */
@@ -191,7 +191,6 @@ button {
     /* Small, yet two digits still fit over one bit and its spacing */
     & .bit-number { font-size: 0.55em; opacity: 0.6; }
     & .info { font-size: 0.9em; color: teal; }
-    & .byte { margin: 0 3px; }
     & .prefix { font-weight: normal; display: none; font-size: 0.9em; }
     & .other { font-size: 0.9em; }
     & .sign { text-align: right; padding-right: 5px; }

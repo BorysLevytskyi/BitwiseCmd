@@ -61,9 +61,6 @@ export default function BinaryStringView(props: BinaryStringViewProps) {
         if (disableHighlight)
             bitClass = css;
 
-        if (startsNibble(i, bitChars.length, emphasizeBytes))
-            bitClass += ' nibble-start';
-
         return <span className={bitClass} title={tooltip} key={i} onClick={e => onBitClick(i, isExtra, e)}>{c}</span>
     });
 
@@ -79,17 +76,11 @@ type BitRulerViewProps = {
 /** The position of each bit, counted from 0 on the right, laid out like the bits of a binary string of the same length. */
 export function BitRulerView({ length, emphasizeBytes }: BitRulerViewProps) {
     const indexes = Array.from({ length }, (_, i) =>
-        <span key={i} className={'bit-index' + (startsNibble(i, length, emphasizeBytes) ? ' nibble-start' : '')}>
+        <span key={i} className="bit-index">
             <span className="bit-number">{length - 1 - i}</span>
         </span>);
 
     return <span className="bit-ruler-bits">{emphasizeBytes ? splitIntoBytes(indexes) : indexes}</span>;
-}
-
-/** Whether the bit at `index` starts a group of four, counting from the right. Bytes are already set apart when they are emphasized. */
-function startsNibble(index: number, length: number, emphasizeBytes: boolean | undefined): boolean {
-    const fromRight = length - index;
-    return index > 0 && fromRight % 4 === 0 && !(emphasizeBytes && fromRight % 8 === 0);
 }
 
 function splitIntoBytes(bits: React.JSX.Element[]) {
