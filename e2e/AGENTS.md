@@ -24,6 +24,7 @@ E2E UI tests for the BitwiseCmd web app (bitwise expression calculator). The sui
   - `bitwisecmd-annotated-spec.js` — annotated types enabled; 32/64‑bit promotion behavior and interactive flips.
   - `interactions-spec.js` — flipping bits in number/expression/IP rows; undo behavior.
   - `networking-spec.js` — IP address lists and subnet calculations.
+  - `remainder-spec.js` — the `%` remainder operator: sign of the result, annotated widths, C precedence, remainder by zero.
   - `assertions-spec.js` — examples of assertion formats.
 - `test/utils`
   - `assertions.js` — helpers: `expectNoErrors`, `assertOperation`, `assertExpressionResult`, `assertMultipleExpressionResults`.

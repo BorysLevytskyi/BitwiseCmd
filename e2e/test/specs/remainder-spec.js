@@ -34,7 +34,7 @@ describe('remainder: non-annotated', () => {
         await assertOperation('0xff%0b1000', [
             { label: '0xff', bin: '11111111' },
             { sign: '%', label: '8', bin: '00001000' },
-            { sign: '=', label: '0x7', bin: '00000111' }
+            { sign: '=', label: '7', bin: '00000111' }
         ]);
     });
 
