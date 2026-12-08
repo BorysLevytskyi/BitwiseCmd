@@ -2,7 +2,9 @@ import { INT32_MAX_VALUE, UINT32_MAX_VALUE } from "../core/const";
 import type { NumberBase } from "../core/formatter";
 import { Integer } from "../core/Integer";
 
-const numberRegexString = "-?([0-9]+|0b[0-1]+|0x[0-9,a-f]+)(l|s|b|ul|us|ub|u)?";
+// "_" separates digits as in C#: between digits (1_000, 1__000) or right after a 0x/0b prefix (0x_ff),
+// never at the start or end of the digits (_1, 1_, 1_l).
+const numberRegexString = "-?([0-9]+(?:_+[0-9]+)*|0b_*[0-1]+(?:_+[0-1]+)*|0x_*[0-9,a-f]+(?:_+[0-9,a-f]+)*)(l|s|b|ul|us|ub|u)?";
 const numberRegexFullString = "^"+numberRegexString+"$"
 
 export interface ParsedNumber {
@@ -51,7 +53,7 @@ class NumberParser {
 function parseInteger(input : string, numberPart: string, suffix: string)  : Integer {
     
     const isNegative = input.startsWith('-');
-    const num = BigInt(numberPart);
+    const num = BigInt(numberPart.replace(/_/g, ''));
     const signed = !suffix.startsWith('u');
 
     const bitSize = getSizeBySuffix(suffix, num, signed);

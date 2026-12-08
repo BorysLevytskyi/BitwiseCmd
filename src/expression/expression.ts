@@ -74,7 +74,7 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
     fullRegex: RegExp;
 
     constructor() {
-        this.fullRegex = /^[-,~,<,>,&,^|,*,/,%,-,b,x,l,s,u,a-f,0-9,+()\s]+$/i;
+        this.fullRegex = /^[-,~,<,>,&,^|,*,/,%,-,b,x,l,s,u,a-f,0-9,_,+()\s]+$/i;
     }
 
     canCreate (input: string) : boolean {
@@ -94,7 +94,7 @@ class BitwiseOperationExpressionFactory implements IExpressionParserFactory {
 }
 
 const OPERATOR = /<<|>>>|>>|\||&|\^|\+|\*|\/|%|-/y;
-const NUMBER = /-?[bxlsua-f0-9]+/iy;
+const NUMBER = /-?[bxlsua-f0-9_]+/iy;
 
 /**
  * Parses an operation such as `1|(2&~3)`. Operators are applied in the given order (see {@link OperatorOrder}).

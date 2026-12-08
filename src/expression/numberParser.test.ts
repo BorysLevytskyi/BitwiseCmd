@@ -179,4 +179,90 @@ describe("parser", () => {
         expect(ulong.value).toBe(UINT64_MAX_VALUE);
         expect(ulong.maxBitSize).toBe(64);
     });
+
+    describe('digit separator', () => {
+
+        // Inputs that JavaScript also accepts as numeric literals.
+        it.each([
+            ['1_000', '1000', 'dec'],
+            ['1_000_000', '1000000', 'dec'],
+            ['1_2_3', '123', 'dec'],
+            ['0xff_ff', '65535', 'hex'],
+            ['0xdead_beef', '3735928559', 'hex'],
+            ['0b1111_0000', '240', 'bin'],
+            ['0b1_0_1', '5', 'bin'],
+        ])('parses %s as %s', (input, expected, base) => {
+            const n = numberParser.parse(input);
+            expect(n.value.toString()).toBe(expected);
+            expect(n.value.toString()).toBe(String(eval(input)));
+            expect(n.base).toBe(base);
+            expect(n.input).toBe(input);
+        });
+
+        // C# accepts these, JavaScript does not, so there is no engine check.
+        it.each([
+            ['1__000', '1000'],
+            ['1___0', '10'],
+            ['0x_ff', '255'],
+            ['0x__f_f', '255'],
+            ['0b_1111', '15'],
+            ['0b__1_1', '3'],
+        ])('parses %s as %s', (input, expected) => {
+            expect(numberParser.parse(input).value.toString()).toBe(expected);
+        });
+
+        it('works with negative numbers', () => {
+            expect(numberParser.parse('-1_000').value.toString()).toBe('-1000');
+            expect(numberParser.parse('-1_000').value.toString()).toBe(String(eval('-1_000')));
+            expect(numberParser.parse('-0x_f_f').value.toString()).toBe('-255');
+            expect(numberParser.parse('-0b1_0').value.toString()).toBe('-2');
+        });
+
+        it('works with type suffixes', () => {
+            const long = numberParser.parse('1_000l').value;
+            expect(long.toString()).toBe('1000');
+            expect(long.maxBitSize).toBe(64);
+
+            const ubyte = numberParser.parse('2_5_5ub').value;
+            expect(ubyte.toString()).toBe('255');
+            expect(ubyte.maxBitSize).toBe(8);
+            expect(ubyte.signed).toBe(false);
+
+            const negativeUbyte = numberParser.parse('-1_0ub').value;
+            expect(negativeUbyte.toString()).toBe('246');
+            expect(negativeUbyte.maxBitSize).toBe(8);
+
+            const short = numberParser.parse('0x7f_ffs').value;
+            expect(short.toString()).toBe('32767');
+            expect(short.maxBitSize).toBe(16);
+        });
+
+        it('picks the bit size from the value without separators', () => {
+            const int32Max = numberParser.parse('2_147_483_647').value;
+            expect(int32Max.toString()).toBe('2147483647');
+            expect(int32Max.maxBitSize).toBe(32);
+
+            const aboveInt32 = numberParser.parse('2_147_483_648').value;
+            expect(aboveInt32.toString()).toBe('2147483648');
+            expect(aboveInt32.maxBitSize).toBe(64);
+
+            const uint32Max = numberParser.parse('4_294_967_295u').value;
+            expect(uint32Max.toString()).toBe('4294967295');
+            expect(uint32Max.maxBitSize).toBe(32);
+
+            const int64Max = numberParser.parse('9_223_372_036_854_775_807').value;
+            expect(int64Max.toString()).toBe('9223372036854775807');
+            expect(int64Max.toString()).toBe(String(eval('9_223_372_036_854_775_807n')));
+            expect(int64Max.maxBitSize).toBe(64);
+        });
+
+        it.each([
+            '_', '_1', '1_', '1000_', '_1000', '1_000_', '-_1', '_-1',
+            '0_x1', '0x_', '0x1_', '0b_', '0b1_', '0b_2', '0x_g',
+            '1_l', '1_000_l', '1_u', '1u_', '1_ul', '0xff_ub',
+        ])('rejects %s', (input) => {
+            expect(numberParser.caseParse(input)).toBe(false);
+            expect(() => numberParser.parse(input)).toThrowError(input + ' is not a number');
+        });
+    });
 });

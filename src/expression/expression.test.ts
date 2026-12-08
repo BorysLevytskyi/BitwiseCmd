@@ -51,6 +51,34 @@ describe("expression parser", () => {
         expect(expr.operands.map(o => o.value.toString())).toEqual(['23', '34']);
     });
 
+    it("parses numbers with digit separators in a list of numbers", () => {
+        const expr = parser.parse("1_000 0x_ff 0b1_0") as ListOfNumbers;
+
+        expect(expr).toBeInstanceOf(ListOfNumbers);
+        expect(expr.children.map(c => c.value.toString())).toEqual(['1000', '255', '2']);
+        expect(expr.children.map(c => c.base)).toEqual(['dec', 'hex', 'bin']);
+    });
+
+    it.each([
+        ["1_000|0b1_0000", "1016", "1_000|0b1_0000"],
+        ["-1_000+2_000", "1000", "(-1_000)+2_000"],
+        ["0xff_ff&1_2_3", "123", "0xff_ff&1_2_3"],
+        ["1_000 * 1_000", "1000000", "1_000*1_000"],
+        ["~1_0", "-11", "~1_0"],
+        ["1_6>>0b_10", "4", "16>>2"],
+        ["1__0+0x_1", "11", "10+1"],
+    ])("evaluates %s with digit separators", (input, expected, js) => {
+        const expr = parser.parse(input) as BitwiseOperation;
+
+        expect(expr).toBeInstanceOf(BitwiseOperation);
+        expect(expr.evaluate().value.toString()).toBe(expected);
+        expect(expr.evaluate().value.toString()).toBe(String(eval(js)));
+    });
+
+    it.each(["_1", "1_", "1_000|_1", "1_000_l", "0x_", "1_|2", "1|2_"])("reports misplaced digit separator in %s", (input) => {
+        expect(() => parser.parse(input)).toThrowError("is not a number");
+    });
+
     it("applies operators left-to-right", () => {
         const expr = parser.parse("1|2&3^4") as BitwiseOperation;
 
