@@ -12,8 +12,15 @@ type ChangelogEntry = {
 // Newest first.
 const changelog: ChangelogEntry[] = [
     {
-        date: 'Dec 7th, 2026',
+        date: 'Dec 8th, 2026',
         isNew: true,
+        content: <ul>
+            <li>Numbers can now be typed with <code>_</code> between digits to make them easier to read, as in C#: <code><CommandLink text="1_000_000" /></code> is <code>1000000</code>.
+                It works in hex and binary too: <code><CommandLink text="0xff_ff" /></code>, <code><CommandLink text="0b1111_0000" /></code>.</li>
+        </ul>
+    },
+    {
+        date: 'Dec 7th, 2026',
         content: <ul>
             <li>New <strong>Bit Ruler</strong>: the position of each bit is shown above the binary digits of a result. Turn it on in <CommandLink text="settings" />.</li>
             <li>New <strong>Decimal on the Right</strong> setting: a base-10 number is labeled in hex, and its base-10 value is shown right of the bits. Turn it on in <CommandLink text="settings" />.</li>
