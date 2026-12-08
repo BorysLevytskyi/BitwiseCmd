@@ -1,0 +1,13 @@
+{
+  "$schema": "../node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "off", "suspicious": "off", "pedantic": "off", "perf": "off", "style": "off", "restriction": "off", "nursery": "off" },
+  "rules": {
+    "no-restricted-imports": ["error", {
+      "paths": [{
+        "name": "../utils/assertions.js",
+        "importNames": ["assertExpressionResult", "assertOperationResult"],
+        "message": "Reserved for extreme god expressions; use assertOperation. To allow it, add `// oxlint-disable-next-line no-restricted-imports -- <reason>` above the import. See .claude/rules/e2e-tests.md."
+      }]
+    }]
+  }
+}

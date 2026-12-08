@@ -1,4 +1,5 @@
 import { MainPage } from '../pageobjects/main.page.js';
+// oxlint-disable-next-line no-restricted-imports -- existing test written before this rule; move it to assertOperation when touched
 import { assertExpressionResult } from '../utils/assertions.js';
 
 /** Bit positions in the ruler of the latest result, left to right. */

@@ -30,7 +30,7 @@ jobs:
       - name: Lint CSS
         run: npm run lint:css
 
-      - name: Lint TypeScript
+      - name: Lint TypeScript and e2e specs
         run: npm run lint
 
       - name: Run unit tests

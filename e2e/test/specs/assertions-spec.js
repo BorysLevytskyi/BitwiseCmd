@@ -1,5 +1,6 @@
 // 1|2&123
 import { MainPage } from '../pageobjects/main.page.js';
+// oxlint-disable-next-line no-restricted-imports -- examples of the assertion helpers themselves
 import { expectNoErrors, assertOperation, assertExpressionResult, assertMultipleExpressionResults } from '../utils/assertions.js';
 
 describe('assertions', () => {

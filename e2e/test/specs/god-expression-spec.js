@@ -1,4 +1,5 @@
 import { MainPage } from '../pageobjects/main.page.js';
+// oxlint-disable-next-line no-restricted-imports -- god expressions have hundreds of rows, so only the last row is checked
 import { assertOperationResult } from '../utils/assertions.js';
 
 // "God expressions": long, tricky, deeply bracketed expressions (the same as in src/expression/godExpression.test.ts),

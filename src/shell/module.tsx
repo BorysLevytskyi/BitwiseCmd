@@ -47,6 +47,8 @@ export function shellCommands(appState: AppState, cmd: CmdShell): CommandDefinit
         { match: '-em:on', run: () => appState.toggleEmphasizeBytes(true) },
         { match: '-ruler:on', run: () => appState.toggleBitRuler(true) },
         { match: '-ruler:off', run: () => appState.toggleBitRuler(false) },
+        { match: '-decright:on', run: () => appState.toggleDecimalOnRight(true) },
+        { match: '-decright:off', run: () => appState.toggleDecimalOnRight(false) },
         { match: '-precedence:on', run: () => appState.setOperatorOrder('c') },
         { match: '-precedence:off', run: () => appState.setOperatorOrder('left-to-right') },
         { match: "-max", run: () => <TextResultView text={`Int32 ${INT32_MAX_VALUE}\nInt64 ${INT64_MAX_VALUE}`} /> },

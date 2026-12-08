@@ -1,6 +1,9 @@
 .settings-container {
     padding: 20px;
     display: inline-block;
+    /* Never wider than the screen: on a phone the pane shrinks and its text wraps. */
+    box-sizing: border-box;
+    max-width: 100%;
 
     & button { text-decoration: none; }
     & button svg { margin-right: 3px; }
@@ -24,7 +27,10 @@
     & .inner {
         padding: 15px 20px;
         border-radius: 5px;
-        width: 500px;
+        /* 500px of text plus padding, as wide as the screen allows. */
+        box-sizing: border-box;
+        width: 540px;
+        max-width: 100%;
     }
 
     & .description {

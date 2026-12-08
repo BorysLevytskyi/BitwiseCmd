@@ -1,4 +1,5 @@
 import { MainPage } from '../pageobjects/main.page.js';
+// oxlint-disable-next-line no-restricted-imports -- checks results after bit flips and undo, which cannot be retyped with assertOperation
 import { expectNoErrors, assertOperation, assertExpressionResult, assertMultipleExpressionResults } from '../utils/assertions.js';
 
 describe('interaction with results', () => {

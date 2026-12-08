@@ -1,5 +1,5 @@
 import { MainPage } from '../pageobjects/main.page.js';
-import { expectNoErrors, assertOperation, assertExpressionResult, assertMultipleExpressionResults } from '../utils/assertions.js';
+import { expectNoErrors, assertOperation, assertMultipleExpressionResults } from '../utils/assertions.js';
 
 /*
 - https://webdriver.io/docs/api/element/$.html
