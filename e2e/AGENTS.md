@@ -25,6 +25,7 @@ E2E UI tests for the BitwiseCmd web app (bitwise expression calculator). The sui
   - `interactions-spec.js` — flipping bits in number/expression/IP rows; undo behavior.
   - `networking-spec.js` — IP address lists and subnet calculations.
   - `decimal-on-right-spec.js` — the Decimal on the Right setting: base-10 numbers labeled in hex with base 10 on the right; `-decright:on`/`-decright:off` and the settings toggle.
+  - `digit-separator-spec.js` — `_` between digits of a number (`1_000_000`, `0xff_ff`, `0x_ff`), as in C#; misplaced separators are errors.
   - `remainder-spec.js` — the `%` remainder operator: sign of the result, annotated widths, C precedence, remainder by zero.
   - `assertions-spec.js` — examples of assertion formats.
 - `test/utils`
