@@ -1,4 +1,5 @@
 import { MainPage } from '../pageobjects/main.page.js';
+// oxlint-disable-next-line no-restricted-imports -- checks results after groups are opened and closed, which cannot be retyped with assertOperation
 import { assertOperation, assertExpressionResult } from '../utils/assertions.js';
 
 // A part in brackets on the right of an operator is shown as a group: one row with its value,

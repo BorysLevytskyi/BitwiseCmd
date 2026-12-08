@@ -40,6 +40,7 @@ Unit Tests
 
 E2E Tests
 - End-to-end UI tests live in `e2e/` (WebdriverIO, separate `package.json`). See `e2e/AGENTS.md`.
+- Assert results with `assertOperation`; `assertExpressionResult` and `assertOperationResult` are reserved for extreme "god" expressions, enforced by `npm run lint` (`e2e/.oxlintrc.json`). Do not write spec-local result readers. The full rule is in `.claude/rules/e2e-tests.md`.
 - Run locally against a build: `npm run build && npm run serve-build`, then `npm run e2e`.
 - CI (`.github/workflows/pr-ci.yml`) runs CSS lint, unit and e2e checks on every PR to `master`.
 

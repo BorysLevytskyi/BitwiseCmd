@@ -24,6 +24,7 @@ E2E UI tests for the BitwiseCmd web app (bitwise expression calculator). The sui
   - `bitwisecmd-annotated-spec.js` — annotated types enabled; 32/64‑bit promotion behavior and interactive flips.
   - `interactions-spec.js` — flipping bits in number/expression/IP rows; undo behavior.
   - `networking-spec.js` — IP address lists and subnet calculations.
+  - `decimal-on-right-spec.js` — the Decimal on the Right setting: base-10 numbers labeled in hex with base 10 on the right; `-decright:on`/`-decright:off` and the settings toggle.
   - `remainder-spec.js` — the `%` remainder operator: sign of the result, annotated widths, C precedence, remainder by zero.
   - `assertions-spec.js` — examples of assertion formats.
 - `test/utils`
@@ -68,8 +69,11 @@ Failure screenshots and logs go to `e2e/artifacts/` (git-ignored, uploaded by CI
 Use helpers from `test/utils/assertions.js`:
 
 - `expectNoErrors()` — asserts no `.result .error` entries.
-- `assertOperation(op, expected)` — runs, checks no errors, validates the result.
-- `assertExpressionResult(expected)` — compares the last result block.
+- `assertOperation(op, expected)` — runs, checks no errors, validates the result. The default for every expression a test runs.
+- `assertExpressionResult(expected)` — compares the last result block. Reserved for extreme "god" expressions.
+- `assertOperationResult(op, expectedLastRow)` — checks only the last row. Reserved for extreme "god" expressions.
+
+Do not write spec-local functions that read result cells; extend these helpers or the page object instead. See `.claude/rules/e2e-tests.md`. `npm run lint` (`lint:e2e`) fails on an import of the two reserved helpers unless a `// oxlint-disable-next-line no-restricted-imports -- <reason>` comment allows it.
 - `assertMultipleExpressionResults(expectedResults)` — validates multiple result blocks in order.
 
 Expected rows can be provided as:
