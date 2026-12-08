@@ -233,3 +233,44 @@ describe('BitwiseResultView bit ruler', () => {
         expect(positions(bytes).slice(7, 9)).toEqual(['8', '7']);
     });
 });
+
+describe('BitwiseResultView decimal on the right', () => {
+    function renderWith(input: string, decimalOnRight?: boolean) {
+        return render(<BitwiseResultView
+            expression={parser.parse(input) as Expression}
+            emphasizeBytes={false}
+            annotateTypes={false}
+            dimExtraBits={false}
+            decimalOnRight={decimalOnRight} />);
+    }
+
+    const others = (container: HTMLElement) =>
+        Array.from(container.querySelectorAll('tr.row-with-bits td.other')).map(td => td.textContent);
+
+    it('is off unless set', () => {
+        const { container } = renderWith('5|12');
+
+        expect(labels(container)).toEqual(['5', '|12', '=13']);
+        expect(others(container)).toEqual(['0x5', '0xc', '0xd']);
+    });
+
+    it('labels base-10 numbers in hex and shows base 10 right of the bits', () => {
+        const { container } = renderWith('5|12', true);
+
+        expect(labels(container)).toEqual(['0x5', '|0xc', '=0xd']);
+        expect(others(container)).toEqual(['5', '12', '13']);
+    });
+
+    it('keeps base 10 on the right after a bit is flipped', () => {
+        const { container } = renderWith('1', true);
+
+        // "1" is a single bit: flip it off and on again.
+        fireEvent.click(bitsOfRow(container, 0)[0]!);
+        expect(labels(container)).toEqual(['0x0']);
+        expect(others(container)).toEqual(['0']);
+
+        fireEvent.click(bitsOfRow(container, 0)[0]!);
+        expect(labels(container)).toEqual(['0x1']);
+        expect(others(container)).toEqual(['1']);
+    });
+});

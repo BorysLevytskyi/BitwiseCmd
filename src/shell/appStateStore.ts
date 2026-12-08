@@ -16,7 +16,8 @@ const DEFAULT_DATA : PersistedAppData = {
     cookieDisclaimerHidden: false,
     centeredLayout: true,
     operatorOrder: 'left-to-right',
-    showBitRuler: false
+    showBitRuler: false,
+    decimalOnRight: false
 }
 
 const appStateStore = {

@@ -15,6 +15,7 @@ import { faCircleQuestion as iconTip } from '@fortawesome/free-regular-svg-icons
 import loglevel from 'loglevel';
 import IconWithToolTip from '../../shell/components/IconWithTooltip';
 import ResultAction from '../../shell/components/ResultActions';
+import { getRowNumbers } from './rowNumbers';
 
 type BitwiseResultViewProps = {
     expression: Expression;
@@ -22,10 +23,12 @@ type BitwiseResultViewProps = {
     annotateTypes: boolean,
     dimExtraBits: boolean,
     /** Shows the position of each bit above the binary digits. */
-    showBitRuler?: boolean
+    showBitRuler?: boolean,
+    /** Shows a typed base-10 number as hex on the left and its base-10 value on the right. */
+    decimalOnRight?: boolean
 }
 
-export default function BitwiseResultView({ expression, emphasizeBytes, annotateTypes, dimExtraBits, showBitRuler = false }: BitwiseResultViewProps) {
+export default function BitwiseResultView({ expression, emphasizeBytes, annotateTypes, dimExtraBits, showBitRuler = false, decimalOnRight = false }: BitwiseResultViewProps) {
 
     // Edits (bit flips, sign changes, undo) replace an operand and produce a new expression.
     // The `expression` prop is never changed, so undo can return to it.
@@ -123,6 +126,7 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
                         emphasizeBytes={emphasizeBytes}
                         maxNumberOfBits={finalMaxBits}
                         annotateTypes={annotateTypes}
+                        decimalOnRight={decimalOnRight}
                         onChange={operandIndex === undefined ? undefined : operand => changeOperand(operandIndex, operand)} />;
                 })}
             </tbody>
@@ -154,12 +158,13 @@ type ExpressionElementRowProps = {
     originalRow: ExpressionRowModel | undefined,
     /** Replaces the operand this row shows. Not set for rows that can't be edited (results). */
     onChange: ((operand: Operand) => void) | undefined,
-    annotateTypes: boolean
+    annotateTypes: boolean,
+    decimalOnRight: boolean
 };
 
 function ExpressionElementTableRow(props: ExpressionElementRowProps) {
-    const { row, rails, groupOpen, onToggleGroup, maxNumberOfBits, emphasizeBytes, allowSignChange, originalRow, annotateTypes, onChange } = props;
-    const { sign, css, allowFlipBits, prefix } = row;
+    const { row, rails, groupOpen, onToggleGroup, maxNumberOfBits, emphasizeBytes, allowSignChange, originalRow, annotateTypes, decimalOnRight, onChange } = props;
+    const { sign, css, allowFlipBits } = row;
 
     // The operand this row shows and edits, and the same operand before any edits (for undo).
     const scalar = row.operand;
@@ -191,21 +196,6 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
 
     function onChangeSign() {
         changeValue(scalar.value.signed ? scalar.value.toUnsigned() : scalar.value.toSigned());
-    }
-
-    function getLabel(): string {
-        return row.label ?? prefix + getLabelString(scalar);
-    }
-
-    function getAlternative() {
-        const v = row.value;
-
-        // A row like "|~2" shows the value of ~2 in the base it was typed in.
-        if (prefix.length > 0)
-            return formatter.numberToString(v.value, v.base);
-
-        const altBase = formatter.getAlternativeBase(v.base);
-        return formatter.numberToString(v.value, altBase);
     }
 
     function getControlButtons(): React.ReactNode {
@@ -254,6 +244,7 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
         return <React.Fragment>{children}</React.Fragment>
     }
 
+    const numbers = getRowNumbers(row, decimalOnRight);
     const result = row.value;
     const bin = formatter.numberToString(result.value, 'bin', maxNumberOfBits);
     const signBitIndex = result.value.signed && bin.length >= result.value.maxBitSize ? bin.length - result.value.maxBitSize : -1;
@@ -268,10 +259,10 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
         <td className="sign">{sign}</td>
         <td className="label">
             {onToggleGroup === undefined
-                ? <span>{getLabel()}</span>
+                ? <span>{numbers.label}</span>
                 : <button type="button" className="group-toggle" aria-expanded={groupOpen}
                     title={groupOpen ? 'Hide the steps of this part' : 'Show the steps of this part'}
-                    onClick={onToggleGroup}>{getLabel()}</button>}
+                    onClick={onToggleGroup}>{numbers.label}</button>}
         </td>
         <td className="bin">
             <BinaryStringView
@@ -282,7 +273,7 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
                 valueBitSize={valueSize}
                 onBitClicked={onBitClicked} />
         </td>
-        <td className="other">{getAlternative()}</td>
+        <td className="other">{numbers.other}</td>
         <td className="info accent1" data-test-name='ignore'>{annotateTypes ? getInfo() : null}</td>
         <td className='undo' data-test-name='ignore'>
             {getControlButtons()}
@@ -297,8 +288,4 @@ function tryCreateModel(expression: Expression, emphasizeBytes: boolean, annotat
     catch {
         return null;
     }
-}
-
-function getLabelString(op: Operand): string {
-    return formatter.numberToString(op.value, op.base === 'bin' ? 'dec' : op.base);
 }

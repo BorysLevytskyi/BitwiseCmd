@@ -53,6 +53,21 @@ describe('AppState', () => {
         expect(state.getPersistData().showBitRuler).toBe(false);
     });
 
+    it('shows base 10 on the left unless decimal on the right was turned on', () => {
+        expect(new AppState(persisted, 'stage').decimalOnRight).toBe(false);
+        expect(new AppState({ ...persisted, decimalOnRight: true }, 'stage').decimalOnRight).toBe(true);
+
+        const state = new AppState(persisted, 'stage');
+        state.toggleDecimalOnRight();
+        expect(state.getPersistData().decimalOnRight).toBe(true);
+
+        state.toggleDecimalOnRight(true);
+        expect(state.getPersistData().decimalOnRight).toBe(true);
+
+        state.toggleDecimalOnRight(false);
+        expect(state.getPersistData().decimalOnRight).toBe(false);
+    });
+
     it('getSnapshot() changes on every change', () => {
         const state = new AppState(persisted, 'stage');
         const before = state.getSnapshot();

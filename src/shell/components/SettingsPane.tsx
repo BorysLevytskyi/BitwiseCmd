@@ -17,6 +17,7 @@ function SettingsPane(props : SettingsPaneProps) {
     const centeredLayout = useAppState(appState, s => s.centeredLayout);
     const cPrecedence = useAppState(appState, s => s.operatorOrder === 'c');
     const showBitRuler = useAppState(appState, s => s.showBitRuler);
+    const decimalOnRight = useAppState(appState, s => s.decimalOnRight);
 
     return <div id="settings" className='settings-container'>
         <div className="inner solid-border">
@@ -43,6 +44,18 @@ function SettingsPane(props : SettingsPaneProps) {
                     {showBitRuler
                         ? "Bit positions are shown above the binary digits of each result."
                         : "Bit positions are hidden."}
+                </p>
+            </div>
+            <div className='setting'>
+                <button type="button" data-setting="decimal-on-right" aria-pressed={decimalOnRight}
+                    onClick={() => appState.toggleDecimalOnRight()}>
+                    <FontAwesomeIcon size='xl' icon={decimalOnRight ? faToggleOn : faToggleOff} /> Decimal on the Right
+                </button>
+                <span className='new-label'>New</span>
+                <p className='description'>
+                    {decimalOnRight
+                        ? <>Base-10 numbers are labeled in hex, with their base-10 value right of the bits: <code>5</code> is shown as <code>0x5 … 5</code>.</>
+                        : <>Base-10 numbers are labeled as typed, with their hex value right of the bits: <code>5</code> is shown as <code>5 … 0x5</code>.</>}
                 </p>
             </div>
             <div className='setting'>

@@ -20,12 +20,13 @@ function ExpressionResult({ input, appState }: ExpressionResultProps) {
     const dimExtraBits = useAppState(appState, s => s.dimExtraBits);
     const operatorOrder = useAppState(appState, s => s.operatorOrder);
     const showBitRuler = useAppState(appState, s => s.showBitRuler);
+    const decimalOnRight = useAppState(appState, s => s.decimalOnRight);
 
     const expression = useMemo(() => parseExpression(input, operatorOrder), [input, operatorOrder]);
 
     return <>
         <OperatorOrderInfo input={input} expression={expression} operatorOrder={operatorOrder} />
-        <BitwiseResultView key={operatorOrder} expression={expression} emphasizeBytes={emphasizeBytes} annotateTypes={annotateTypes} dimExtraBits={dimExtraBits} showBitRuler={showBitRuler} />
+        <BitwiseResultView key={operatorOrder} expression={expression} emphasizeBytes={emphasizeBytes} annotateTypes={annotateTypes} dimExtraBits={dimExtraBits} showBitRuler={showBitRuler} decimalOnRight={decimalOnRight} />
     </>;
 }
 

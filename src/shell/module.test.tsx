@@ -73,6 +73,17 @@ describe('shell commands', () => {
         expect(appState.showBitRuler).toBe(false);
     });
 
+    it('-decright:on and -decright:off turn decimal on the right on and off', () => {
+        const { appState, run } = setup();
+        expect(appState.decimalOnRight).toBe(false);
+
+        expect(run('-decright:on')).toBeUndefined();
+        expect(appState.decimalOnRight).toBe(true);
+
+        run('-decright:off');
+        expect(appState.decimalOnRight).toBe(false);
+    });
+
     it('-precedence:on and -precedence:off choose the operator order', () => {
         const { appState, run } = setup();
         expect(appState.operatorOrder).toBe('left-to-right');

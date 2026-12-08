@@ -22,7 +22,8 @@ export type PersistedAppData = {
     cookieDisclaimerHidden: boolean,
     centeredLayout?: boolean,
     operatorOrder?: string,
-    showBitRuler?: boolean
+    showBitRuler?: boolean,
+    decimalOnRight?: boolean
 }
 
 export type CommandResultView = {
@@ -59,6 +60,8 @@ export default class AppState {
     operatorOrder: OperatorOrder = DEFAULT_OPERATOR_ORDER;
     /** Whether bit positions are shown above the binary digits of each result. */
     showBitRuler: boolean = false;
+    /** Whether a typed base-10 number is shown as hex on the left and as base 10 on the right of its bits. */
+    decimalOnRight: boolean = false;
     /** Incremented on every change. Used as the snapshot for `useSyncExternalStore`. */
     revision: number = 0;
 
@@ -79,6 +82,7 @@ export default class AppState {
         this.centeredLayout = persistData.centeredLayout ?? true;
         this.operatorOrder = isOperatorOrder(persistData.operatorOrder) ? persistData.operatorOrder : DEFAULT_OPERATOR_ORDER;
         this.showBitRuler = persistData.showBitRuler ?? false;
+        this.decimalOnRight = persistData.decimalOnRight ?? false;
     }
 
     addCommandResult(input: string, view: ViewFactory) {
@@ -165,6 +169,11 @@ export default class AppState {
         this.triggerChanged('showBitRuler');
     }
 
+    toggleDecimalOnRight(value?: boolean) {
+        this.decimalOnRight = value ?? !this.decimalOnRight;
+        this.triggerChanged('decimalOnRight');
+    }
+
     setOperatorOrder(order: OperatorOrder) {
         if (this.operatorOrder === order)
             return;
@@ -204,7 +213,8 @@ export default class AppState {
             cookieDisclaimerHidden: this.cookieDisclaimerHidden,
             centeredLayout: this.centeredLayout,
             operatorOrder: this.operatorOrder,
-            showBitRuler: this.showBitRuler
+            showBitRuler: this.showBitRuler,
+            decimalOnRight: this.decimalOnRight
         }
     }
 };
