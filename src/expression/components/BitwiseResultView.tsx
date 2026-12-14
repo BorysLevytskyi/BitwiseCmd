@@ -1,21 +1,14 @@
-import React, { useMemo, useState } from 'react';
-import formatter from '../../core/formatter';
+import React, { useState } from 'react';
 import type { FlipBitEventArg as BitClickedEventArg } from '../../core/components/BinaryString';
 import BinaryStringView, { BitRulerView } from '../../core/components/BinaryString';
-import BitwiseResultViewModel from './BitwiseResultViewModel';
-import type { ExpressionRowModel } from './BitwiseResultViewModel';
 import type { Expression } from '../expression-interfaces';
-import type { Operand } from '../expression';
-import { ListOfNumbers } from '../expression';
-import calc from '../../core/calc';
-import type { Integer } from '../../core/Integer';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRotateLeft as iconUndo, faDownLeftAndUpRightToCenter as iconCollapseAll, faUpRightAndDownLeftFromCenter as iconExpandAll } from '@fortawesome/free-solid-svg-icons';
 import { faCircleQuestion as iconTip } from '@fortawesome/free-regular-svg-icons';
-import loglevel from 'loglevel';
 import IconWithToolTip from '../../shell/components/IconWithTooltip';
 import ResultAction from '../../shell/components/ResultActions';
-import { getRowNumbers } from './rowNumbers';
+import type { ResultRow, ResultTable } from './resultTable';
+import { buildResultTable, flipBit, toggleSign, undo } from './resultTable';
 
 type BitwiseResultViewProps = {
     expression: Expression;
@@ -28,19 +21,28 @@ type BitwiseResultViewProps = {
     decimalOnRight?: boolean
 }
 
+/** Shows a result table (see `resultTable.ts`) and keeps what the user changed in it: edited operands, closed groups. */
 export default function BitwiseResultView({ expression, emphasizeBytes, annotateTypes, dimExtraBits, showBitRuler = false, decimalOnRight = false }: BitwiseResultViewProps) {
 
     // Edits (bit flips, sign changes, undo) replace an operand and produce a new expression.
     // The `expression` prop is never changed, so undo can return to it.
     const [current, setCurrent] = useState(expression);
-    const originalItems = useMemo(() => tryCreateModel(expression, emphasizeBytes, annotateTypes)?.items ?? [], [expression, emphasizeBytes, annotateTypes]);
-
-    // Once a result has been shown with N bits, keep showing at least N bits
-    // so flipping a bit off doesn't make the row shrink.
-    const [maxSeenNumberOfBits, setMaxSeenNumberOfBits] = useState(0);
-
+    const [widestSeen, setWidestSeen] = useState(0);
     // Groups are open unless the user closed them. Group ids stay the same when operands are edited.
     const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(new Set());
+
+    let table: ResultTable;
+
+    try {
+        table = buildResultTable(current, expression, { emphasizeBytes, annotateTypes, showBitRuler, decimalOnRight }, { closedGroups, widestSeen });
+    }
+    catch (err) {
+        const text = err instanceof Error ? err.message : String(err);
+        return <div className='error'>Error: {text}</div>
+    }
+
+    if (table.seenBitWidth > widestSeen)
+        setWidestSeen(table.seenBitWidth);
 
     function toggleGroup(groupId: string) {
         setClosedGroups(closed => {
@@ -51,46 +53,7 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
         });
     }
 
-    let model: BitwiseResultViewModel;
-
-    try {
-        model = BitwiseResultViewModel.createModel(current, emphasizeBytes, annotateTypes);
-    }
-    catch (err) {
-        const text = err instanceof Error ? err.message : String(err);
-        return <div className='error'>Error: {text}</div>
-    }
-
-    if (model.maxNumberOfBits > maxSeenNumberOfBits)
-        setMaxSeenNumberOfBits(model.maxNumberOfBits);
-
-    const allowSignChange = current instanceof ListOfNumbers;
-    const maxAnnotatedSize = annotateTypes ? Math.max(...model.items.map(i => i.maxBitSize)) : 0;
-    const finalMaxBits = Math.max(model.maxNumberOfBits, maxSeenNumberOfBits, maxAnnotatedSize);
-
-    function changeOperand(operandIndex: number, operand: Operand) {
-        loglevel.debug("changeOperand()", operandIndex);
-        setCurrent(c => c.withOperand(operandIndex, operand));
-    }
-
-    let css = "expression";
-
-    if (dimExtraBits)
-        css += " dim-extra-bits";
-
-    const maxDepth = model.maxDepth;
-    const groupIds = model.items.flatMap(r => r.groupId === undefined ? [] : [r.groupId]);
-    const anyGroupOpen = groupIds.some(g => !closedGroups.has(g));
-
-    // The ruler spans the longest binary string. Rows are padded to finalMaxBits, but a value can need more bits than that.
-    const rulerLength = showBitRuler
-        ? Math.max(...model.items.map(r => formatter.numberToString(r.value.value, 'bin', finalMaxBits).length))
-        : 0;
-
-    // Rows are shown when all groups that contain them are open. `i` stays the row's index in the model, which undo relies on.
-    const visible = model.items
-        .map((row, i) => ({ row, i }))
-        .filter(({ row }) => row.insideGroups.every(g => !closedGroups.has(g)));
+    const { rows, maxDepth, groupIds, anyGroupOpen } = table;
 
     return <>
         {groupIds.length === 0 ? null :
@@ -102,107 +65,52 @@ export default function BitwiseResultView({ expression, emphasizeBytes, annotate
                     <FontAwesomeIcon className="icon" icon={anyGroupOpen ? iconCollapseAll : iconExpandAll} size="xs" />
                 </button>
             </ResultAction>}
-        <table className={css} style={maxDepth > 0 ? { '--group-depth': maxDepth } as React.CSSProperties : undefined}>
-            {showBitRuler ? <thead>
+        <table className={dimExtraBits ? "expression dim-extra-bits" : "expression"} style={maxDepth > 0 ? { '--group-depth': maxDepth } as React.CSSProperties : undefined}>
+            {table.rulerLength > 0 ? <thead>
                 <tr className="bit-ruler" data-test-name="ignore">
                     {maxDepth > 0 ? <td className="group-rails" /> : null}
                     <td className="sign" />
                     <td className="label" />
-                    <td className="bin"><BitRulerView length={rulerLength} emphasizeBytes={emphasizeBytes} /></td>
+                    <td className="bin"><BitRulerView length={table.rulerLength} emphasizeBytes={emphasizeBytes} /></td>
                     <td colSpan={3} />
                 </tr>
             </thead> : null}
             <tbody>
-                {visible.map(({ row: itm, i }, v) => {
-                    const { operandIndex } = itm;
-                    return <ExpressionElementTableRow
-                        key={i}
-                        row={itm}
-                        rails={maxDepth > 0 ? getRails(itm.depth, visible[v - 1]?.row.depth ?? 0, visible[v + 1]?.row.depth ?? 0) : null}
-                        groupOpen={itm.groupId === undefined ? undefined : !closedGroups.has(itm.groupId)}
-                        onToggleGroup={itm.groupId === undefined ? undefined : () => toggleGroup(itm.groupId ?? '')}
-                        allowSignChange={allowSignChange}
-                        originalRow={originalItems[i]}
-                        emphasizeBytes={emphasizeBytes}
-                        maxNumberOfBits={finalMaxBits}
-                        annotateTypes={annotateTypes}
-                        decimalOnRight={decimalOnRight}
-                        onChange={operandIndex === undefined ? undefined : operand => changeOperand(operandIndex, operand)} />;
-                })}
+                {rows.map(row => <ExpressionElementTableRow
+                    key={row.key}
+                    row={row}
+                    onToggleGroup={row.group === undefined ? undefined : () => toggleGroup(row.group?.id ?? '')}
+                    onEdit={row.editable ? edit => setCurrent(c => edit(c, row)) : undefined}
+                    allowSignChange={table.allowSignChange}
+                    emphasizeBytes={emphasizeBytes}
+                    annotateTypes={annotateTypes} />)}
             </tbody>
         </table>
     </>;
 }
 
-/** A bracket line for each group that contains a row. It starts on the group's first step and ends on its last. */
-type Rail = { start: boolean, end: boolean };
-
-function getRails(depth: number, prevDepth: number, nextDepth: number): Rail[] {
-    const rails: Rail[] = [];
-    for (let level = 1; level <= depth; level++)
-        rails.push({ start: prevDepth < level, end: nextDepth < level });
-    return rails;
-}
-
 type ExpressionElementRowProps = {
-    row: ExpressionRowModel,
-    /** The bracket lines in the left column, or null when the expression has no groups (and no such column). */
-    rails: Rail[] | null,
-    /** Set on a group row: whether its steps are shown. */
-    groupOpen: boolean | undefined,
+    row: ResultRow,
     onToggleGroup: (() => void) | undefined,
-    maxNumberOfBits: number,
+    /** Applies an edit to the expression. Not set for rows that can't be edited (results). */
+    onEdit: ((edit: (expression: Expression, row: ResultRow) => Expression) => void) | undefined,
     emphasizeBytes: boolean,
     allowSignChange: boolean,
-    /** How this row looked before any edits; undo returns to it. */
-    originalRow: ExpressionRowModel | undefined,
-    /** Replaces the operand this row shows. Not set for rows that can't be edited (results). */
-    onChange: ((operand: Operand) => void) | undefined,
-    annotateTypes: boolean,
-    decimalOnRight: boolean
+    annotateTypes: boolean
 };
 
-function ExpressionElementTableRow(props: ExpressionElementRowProps) {
-    const { row, rails, groupOpen, onToggleGroup, maxNumberOfBits, emphasizeBytes, allowSignChange, originalRow, annotateTypes, decimalOnRight, onChange } = props;
-    const { sign, css, allowFlipBits } = row;
+function ExpressionElementTableRow({ row, onToggleGroup, onEdit, emphasizeBytes, allowSignChange, annotateTypes }: ExpressionElementRowProps) {
+    const { sign, css, allowFlipBits, rails, group, type, bin, signBitIndex, valueBitSize } = row;
 
-    // The operand this row shows and edits, and the same operand before any edits (for undo).
-    const scalar = row.operand;
-    const original = originalRow?.operand;
-
-    function changeValue(newValue: Integer) {
-        onChange?.(scalar.withValue(newValue));
-    }
-
-    function onBitClicked(args: BitClickedEventArg) {
-
-        const { bitIndex, binaryStringLength } = args;
-
-        const maxBitSize = scalar.value.maxBitSize;
-
-        const rightIndex = binaryStringLength - bitIndex;
-
-        if (rightIndex <= maxBitSize) {
-            const pad = scalar.value.maxBitSize - binaryStringLength;
-            const newValue = calc.flipBit(scalar.value, pad + bitIndex);
-            changeValue(newValue);
-            return;
-        }
-
-        const space = (binaryStringLength - bitIndex - maxBitSize);
-        changeValue(calc.addSpace(scalar.value, space));
-        loglevel.debug("Operand size changed");
-    }
-
-    function onChangeSign() {
-        changeValue(scalar.value.signed ? scalar.value.toUnsigned() : scalar.value.toSigned());
+    function onBitClicked({ bitIndex }: BitClickedEventArg) {
+        onEdit?.((expression, r) => flipBit(expression, r, bitIndex));
     }
 
     function getControlButtons(): React.ReactNode {
 
         const buttons = [];
 
-        if (scalar.value.value < 0)
+        if (row.negative)
             buttons.push(<IconWithToolTip key="tip" icon={iconTip}>
                <div className='accent1 tooltip-header'>Two's Complement</div>
                     <p>
@@ -211,25 +119,23 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
                     {annotateTypes ? null : <p>To see full in-memory binary representation, go to <b>Settings</b> and enable <b>Annotate Data Types</b> toggle. </p>}
             </IconWithToolTip>)
 
-        if (onChange && original && !original.value.isTheSame(scalar.value))
-            buttons.push(<button key="undo" title='Undo all changes' className='undo' data-control="undo" onClick={() => onChange(original)}><FontAwesomeIcon icon={iconUndo} /></button>);
+        if (onEdit && row.canUndo)
+            buttons.push(<button key="undo" title='Undo all changes' className='undo' data-control="undo" onClick={() => onEdit(undo)}><FontAwesomeIcon icon={iconUndo} /></button>);
 
         return <React.Fragment>{buttons}</React.Fragment>
     }
 
     function getInfo() {
 
-        const op = scalar;
-
         const children = [];
-        let title = `BitwiseCmd treats this number as ${op.value.maxBitSize}-bit integer`;
-        let text = `${op.value.maxBitSize}-bit `;
+        let title = `BitwiseCmd treats this number as ${type.bitSize}-bit integer`;
+        let text = `${type.bitSize}-bit `;
 
-        const signedStr = op.value.signed ? 'signed' : 'unsigned';
-        const signedOther = op.value.signed ? 'unsigned' : 'signed';
+        const signedStr = type.signed ? 'signed' : 'unsigned';
+        const signedOther = type.signed ? 'unsigned' : 'signed';
         const signedButtonTitle = `Click to change to ${signedOther} preserving the same bits`;
 
-        if (op.label.length > 0) {
+        if (type.converted) {
             text += " (converted)";
             title += ". This number was converted to facilitate bitwise operation with an operand of a different type.";
         }
@@ -237,18 +143,12 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
         children.push(<span key="size" title={title} style={{ cursor: "help" }}>{text.trim()}</span>);
 
         if (allowSignChange)
-            children.push(<button key="sign" className='accent1 link-button' title={signedButtonTitle} onClick={onChangeSign}>{signedStr}</button>);
+            children.push(<button key="sign" className='accent1 link-button' title={signedButtonTitle} onClick={() => onEdit?.(toggleSign)}>{signedStr}</button>);
         else
             children.push(<span key="sign" className='accent1'>&nbsp;{signedStr}</span>)
 
         return <React.Fragment>{children}</React.Fragment>
     }
-
-    const numbers = getRowNumbers(row, decimalOnRight);
-    const result = row.value;
-    const bin = formatter.numberToString(result.value, 'bin', maxNumberOfBits);
-    const signBitIndex = result.value.signed && bin.length >= result.value.maxBitSize ? bin.length - result.value.maxBitSize : -1;
-    const valueSize = calc.numberOfBitsDisplayed(result.value);
 
     return <tr className={"row-with-bits " + css}>
         {rails === null ? null :
@@ -258,11 +158,11 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
             </td>}
         <td className="sign">{sign}</td>
         <td className="label">
-            {onToggleGroup === undefined
-                ? <span>{numbers.label}</span>
-                : <button type="button" className="group-toggle" aria-expanded={groupOpen}
-                    title={groupOpen ? 'Hide the steps of this part' : 'Show the steps of this part'}
-                    onClick={onToggleGroup}>{numbers.label}</button>}
+            {group === undefined || onToggleGroup === undefined
+                ? <span>{row.label}</span>
+                : <button type="button" className="group-toggle" aria-expanded={group.open}
+                    title={group.open ? 'Hide the steps of this part' : 'Show the steps of this part'}
+                    onClick={onToggleGroup}>{row.label}</button>}
         </td>
         <td className="bin">
             <BinaryStringView
@@ -270,22 +170,13 @@ function ExpressionElementTableRow(props: ExpressionElementRowProps) {
                 binaryString={bin}
                 allowFlipBits={allowFlipBits}
                 signBitIndex={signBitIndex}
-                valueBitSize={valueSize}
+                valueBitSize={valueBitSize}
                 onBitClicked={onBitClicked} />
         </td>
-        <td className="other">{numbers.other}</td>
+        <td className="other">{row.other}</td>
         <td className="info accent1" data-test-name='ignore'>{annotateTypes ? getInfo() : null}</td>
         <td className='undo' data-test-name='ignore'>
             {getControlButtons()}
         </td>
     </tr>;
-}
-
-function tryCreateModel(expression: Expression, emphasizeBytes: boolean, annotateTypes: boolean): BitwiseResultViewModel | null {
-    try {
-        return BitwiseResultViewModel.createModel(expression, emphasizeBytes, annotateTypes);
-    }
-    catch {
-        return null;
-    }
 }
