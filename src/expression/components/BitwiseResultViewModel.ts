@@ -5,12 +5,6 @@ import type { Expression } from '../expression-interfaces';
 import calc from '../../core/calc';
 import formatter from '../../core/formatter';
 
-type Config = {
-    emphasizeBytes: boolean;
-    allowFlipBits: boolean;
-    annotateDataTypes: boolean;
-}
-
 export type ExpressionRowModel = {
     sign: string;
     css: string;
@@ -40,29 +34,23 @@ type Step = {
     row: number;
 }
 
+/**
+ * The rows that show how an expression is computed, in the order they are computed.
+ * Internal to the result table (see `resultTable.ts`): it lays out rows, and the result table decides how wide they are shown.
+ */
 export default class BitwiseResultViewModel {
 
-    emphasizeBytes: boolean;
-    items: ExpressionRowModel[];
-    maxNumberOfBits: number;
-    allowFlipBits: boolean;
-    annotateDataTypes: boolean;
+    items: ExpressionRowModel[] = [];
+    /** The most bits any row needs to show its number, before padding. */
+    maxNumberOfBits = 0;
+    private readonly allowFlipBits = true;
     /** The groups the rows being added are inside of, outermost first. */
     private groups: string[] = [];
     private groupCount = 0;
 
-    constructor({ emphasizeBytes, allowFlipBits, annotateDataTypes } : Config) {
-        this.emphasizeBytes = emphasizeBytes;
-        this.annotateDataTypes = annotateDataTypes;
-        this.items = [];
-        this.maxNumberOfBits = 0;
-        this.allowFlipBits = allowFlipBits;
-    }
-
-    static buildListOfNumbers(expr : ListOfNumbers, config : Config) {
-        const model = new BitwiseResultViewModel(config);
+    static buildListOfNumbers(expr : ListOfNumbers) {
+        const model = new BitwiseResultViewModel();
         expr.children.forEach((op, i) => model.addOperandRow('', op, i));
-        model.maxNumberOfBits = BitwiseResultViewModel.applyEmphasizeBytes(model.maxNumberOfBits, model.emphasizeBytes);
         return model;
     }
 
@@ -71,10 +59,9 @@ export default class BitwiseResultViewModel {
      * A part in brackets that has to be computed before the operator applied to it is shown as a group:
      * a row with its value, followed by the steps that compute it.
      */
-    static buildBitwiseOperation (expr : BitwiseOperation, config : Config) {
-        const m = new BitwiseResultViewModel(config);
+    static buildBitwiseOperation (expr : BitwiseOperation) {
+        const m = new BitwiseResultViewModel();
         m.addNode(expr.root, 0);
-        m.maxNumberOfBits = BitwiseResultViewModel.applyEmphasizeBytes(m.maxNumberOfBits, m.emphasizeBytes);
         return m;
     };
 
@@ -191,7 +178,7 @@ export default class BitwiseResultViewModel {
 
     /** Adds a row and returns its index. `bitsOf` is the number whose size the row needs room for. */
     private addRow(row: ExpressionRowModel, bitsOf: Operand) : number {
-        this.maxNumberOfBits = Math.max(this.calcMaxNumberOfBits(bitsOf), this.maxNumberOfBits);
+        this.maxNumberOfBits = Math.max(calc.numberOfBitsDisplayed(bitsOf.value), this.maxNumberOfBits);
         return this.items.push(row) - 1;
     }
 
@@ -202,7 +189,7 @@ export default class BitwiseResultViewModel {
             throw new Error(`Row ${index} does not exist`);
 
         this.items[index] = { ...row, operand, value: operand, prefix: '', maxBitSize: operand.value.maxBitSize };
-        this.maxNumberOfBits = Math.max(this.calcMaxNumberOfBits(operand), this.maxNumberOfBits);
+        this.maxNumberOfBits = Math.max(calc.numberOfBitsDisplayed(operand.value), this.maxNumberOfBits);
     }
 
     /** The deepest nesting of groups in the rows. */
@@ -241,41 +228,13 @@ export default class BitwiseResultViewModel {
         }, result);
     };
 
-    calcMaxNumberOfBits (op: Operand) {
-       return calc.numberOfBitsDisplayed(op.value);
-    }
+    static createModel(expr : Expression) : BitwiseResultViewModel {
 
-    static applyEmphasizeBytes (bits : number, emphasizeBytes : boolean) : number {
+        if(expr instanceof ListOfNumbers)
+            return BitwiseResultViewModel.buildListOfNumbers(expr);
 
-        if(emphasizeBytes && bits % 8 !== 0) {
-             if(bits < 8) {
-                 return 8;
-             }
-
-             const n = bits - (bits % 8);
-             return n + 8;
-        }
-
-        return bits;
-    };
-
-    static createModel(expr : Expression, emphasizeBytes: boolean, annotateDataTypes: boolean) : BitwiseResultViewModel {
-
-        if(expr instanceof ListOfNumbers) {
-            return BitwiseResultViewModel.buildListOfNumbers(expr, {
-                emphasizeBytes: emphasizeBytes,
-                allowFlipBits: true,
-                annotateDataTypes: annotateDataTypes
-            });
-        }
-
-        if(expr instanceof BitwiseOperation) {
-            return BitwiseResultViewModel.buildBitwiseOperation(expr, {
-                emphasizeBytes: emphasizeBytes,
-                allowFlipBits: true,
-                annotateDataTypes: annotateDataTypes
-            });
-        }
+        if(expr instanceof BitwiseOperation)
+            return BitwiseResultViewModel.buildBitwiseOperation(expr);
 
         throw new Error("Cannot build BitwiseExpressionViewModel out of expression " + expr.expressionString);
     }

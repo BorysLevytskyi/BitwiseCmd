@@ -5,7 +5,7 @@ import type { Expression } from '../expression-interfaces';
 
 /** Each row as "<sign><prefix><operand>" (the number whose bits it shows in brackets, when that's another number), and its operand index if it can be edited. */
 function rows(expr: Expression): string[] {
-    return BitwiseResultViewModel.createModel(expr, false, false).items.map(r => {
+    return BitwiseResultViewModel.createModel(expr).items.map(r => {
         let text = r.sign + r.prefix + r.operand.value.toString();
         if (r.value !== r.operand)
             text += ` [${r.value.value.toString()}]`;
@@ -33,7 +33,7 @@ describe('rows of parsed expressions', () => {
 
 /** Each row as in `rows()`, indented by its depth, with the label of a group row and its id in braces. */
 function groupRows(expr: Expression): string[] {
-    return BitwiseResultViewModel.createModel(expr, false, false).items.map(r => {
+    return BitwiseResultViewModel.createModel(expr).items.map(r => {
         const indent = '  '.repeat(r.depth);
         if (r.groupId !== undefined)
             return `${indent}${r.sign}${r.label} = ${r.value.value.toString()} {${r.groupId}}`;
@@ -96,7 +96,7 @@ describe('rows of nested expressions', () => {
     });
 
     it('records the groups that contain each row', () => {
-        const items = BitwiseResultViewModel.createModel(parser.parse('1|(2^(3&4))')!, false, false).items;
+        const items = BitwiseResultViewModel.createModel(parser.parse('1|(2^(3&4))')!).items;
 
         expect(items.map(r => r.insideGroups.join(','))).toEqual(['', '', 'g1', 'g1', 'g1,g2', 'g1,g2', '']);
     });
